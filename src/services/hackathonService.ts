@@ -1,6 +1,7 @@
 import type {
   CreateHackathonRequest,
   EventView,
+  HackathonResponse,
   JudgeAssignmentView,
   JudgeOption,
   JudgeSelection,
@@ -36,3 +37,13 @@ export async function updateJudges(hackathonId: number, request: JudgeSelection)
   const response = await api.put<EventView>(`/hackathons/${hackathonId}`, request)
   return response.data
 }
+
+export async function getAllHackathons(){
+    const response=await api.get<HackathonResponse[]>('/hackathons')
+    return response.data;
+}
+export async function getHackathonsById(hackathonId:number){
+    const response=await api.get<HackathonResponse>(`/hackathons/${hackathonId}`)
+    return response.data;
+}
+
