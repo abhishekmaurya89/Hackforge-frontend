@@ -1,0 +1,38 @@
+import type {
+  CreateHackathonRequest,
+  EventView,
+  JudgeAssignmentView,
+  JudgeOption,
+  JudgeSelection,
+} from '@/types/hackathon'
+import api from './api'
+
+export async function CreateHackathon(request: CreateHackathonRequest) {
+  const response = await api.post<EventView>('/hackathons', request)
+  return response.data
+}
+
+export async function getMyHackathons() {
+  const response = await api.get<EventView[]>('/hackathons/mine')
+  return response.data
+}
+
+export async function getJudge(email: string): Promise<JudgeOption | null> {
+  const address = email.trim()
+  if (!address) throw new Error('Judge email is required')
+
+  const { data } = await api.get<JudgeOption[]>('/users/judges', {
+    params: { email: address },
+  })
+  return data[0] ?? null
+}
+
+export async function getAssignedJudges(hackathonId: number) {
+  const { data } = await api.get<JudgeAssignmentView>(`/hackathons/${hackathonId}/judges`)
+  return data
+}
+
+export async function updateJudges(hackathonId: number, request: JudgeSelection) {
+  const response = await api.put<EventView>(`/hackathons/${hackathonId}`, request)
+  return response.data
+}

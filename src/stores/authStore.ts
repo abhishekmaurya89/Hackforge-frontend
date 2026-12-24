@@ -2,6 +2,7 @@ import type { AuthResponse, LoginRequest, ResgisterRequest, User } from '@/types
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { loginUser, registerUser } from '@/services/authService'
+import { setAuthToken } from '@/services/api'
 import { jwtDecode } from 'jwt-decode'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -14,6 +15,7 @@ export const useAuthStore = defineStore('auth', () => {
   function setSession(data: AuthResponse) {
     const { token: accessToken, ...userDetails } = data
     token.value = accessToken
+    setAuthToken(accessToken)
     user.value = userDetails
     sessionStorage.setItem('auth', JSON.stringify(data))
   }
@@ -31,6 +33,7 @@ export const useAuthStore = defineStore('auth', () => {
   function logout() {
     user.value = null
     token.value = null
+    setAuthToken(null)
     sessionStorage.removeItem('auth')
   }
 
