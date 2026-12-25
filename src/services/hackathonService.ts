@@ -38,12 +38,16 @@ export async function updateJudges(hackathonId: number, request: JudgeSelection)
   return response.data
 }
 
-export async function getAllHackathons(){
-    const response=await api.get<HackathonResponse[]>('/hackathons')
-    return response.data;
+export async function getAllHackathons() {
+  const response = await api.get<HackathonResponse[]>('/hackathons')
+  return response.data
 }
-export async function getHackathonsById(hackathonId:number){
-    const response=await api.get<HackathonResponse>(`/hackathons/${hackathonId}`)
-    return response.data;
+export async function getHackathonsById(hackathonId: number) {
+  const response = await api.get<HackathonResponse>(`/hackathons/${hackathonId}`)
+  return response.data
 }
 
+export async function getJoinedHackathons() {
+  const response = await api.get<HackathonResponse[]>('/participants/me/hackathons')
+  return response.data
+}

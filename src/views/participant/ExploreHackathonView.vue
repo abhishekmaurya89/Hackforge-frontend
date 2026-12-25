@@ -2,18 +2,17 @@
 import HackathonCard from '@/components/common/HackathonCard.vue'
 import { getAllHackathons } from '@/services/hackathonService'
 import type { HackathonResponse } from '@/types/hackathon'
+import type { TeamResponse } from '@/types/team'
 import { computed, onMounted, ref, watch } from 'vue'
-
+import { useRouter } from 'vue-router'
+const router=useRouter();
 const hackathons = ref<HackathonResponse[]>([])
-const selectedHackathon = ref<HackathonResponse | null>(null)
 const search = ref('')
 const status = ref('All')
 const loading = ref(false)
-const showDetails = ref(false)
 const errorMessage = ref('')
 const currentPage = ref(1)
 const pageSize = 5
-
 async function loadHackathons() {
   loading.value = true
   errorMessage.value = ''
@@ -38,7 +37,7 @@ const filteredHackathon = computed(() => {
 })
 
 const totalPages = computed(() => {
-  Math.ceil(filteredHackathon.value.length / pageSize)
+  return Math.ceil(filteredHackathon.value.length / pageSize)
 })
 const paginatedHackathon = computed(() => {
   const start = (currentPage.value - 1) * pageSize
@@ -50,8 +49,10 @@ watch([search, status, hackathons], () => {
 })
 
 function viewDetails(hackathon: HackathonResponse) {
-  selectedHackathon.value = hackathon
-  showDetails.value = true
+  router.push({
+    name:'hackathon-details',
+    params:{id:hackathon.id}
+  })
 }
 
 onMounted(loadHackathons)
@@ -79,6 +80,9 @@ onMounted(loadHackathons)
           :hackathon="hackathon"
         />
       </div>
+      <button :disabled="currentPage===1" @click="currentPage--">Previous</button>
+      <span>{{ currentPage }}/{{ totalPages }}</span>
+      <button :disabled="currentPage===totalPages" @click="currentPage++">Next</button>
     </div>
   </div>
 </template>

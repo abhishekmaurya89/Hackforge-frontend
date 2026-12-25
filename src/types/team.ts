@@ -3,6 +3,7 @@ export interface CreateTeamRequest{
 }
 
 export interface JoinTeamRequest{
+    hackathonId:number,
     inviteCode:string
 }
 
