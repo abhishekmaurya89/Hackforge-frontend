@@ -26,9 +26,7 @@ onMounted(loadHackathon)
   <section class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1>Organizer Dashboard</h1>
-      <RouterLink  :to="{ name: 'create-hackathon' }"
-        >Create hackathon</RouterLink
-      >
+      <RouterLink :to="{ name: 'create-hackathon' }">Create hackathon</RouterLink>
     </div>
     <div class="panel">
       <div class="mb-5 flex items-center justify-between gap-3">
@@ -42,12 +40,7 @@ onMounted(loadHackathon)
       </div>
       <p v-if="errorMessage" role="alert" class="text-rose-700">{{ errorMessage }}</p>
       <p v-else-if="loading" role="status">Loading hackathons…</p>
-      <DataTable
-        v-else
-        :value="hackathons"
-        data-key="id"
-        table-class="w-full text-left text-sm [&_tr]:border-b [&_tr]:border-slate-100 [&_th]:pb-3 [&_th]:text-slate-600 [&_td]:py-4 [&_td]:pr-3 [&_td]:wrap-anywhere"
-      >
+      <DataTable v-else :value="hackathons" data-key="id" table-class="w-full ">
         <Column field="id" header="ID" />
         <Column field="title" header="Hackathon Name" />
         <Column header="Assigned Judges">
