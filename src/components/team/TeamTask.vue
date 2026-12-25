@@ -1,0 +1,154 @@
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import TaskForm from '@/components/team/TaskForm.vue'
+import { useAuthStore } from '@/stores/authStore'
+import { getTeamTasks, updateTaskStatus, deleteTask } from '@/services/taskService'
+import type { TaskResponse, TaskStatus } from '@/types/task'
+import type { TeamResponse } from '@/types/team'
+import type { HackathonResponse } from '@/types/hackathon'
+const props = defineProps<{
+  team: TeamResponse
+  hackathon: HackathonResponse
+}>()
+const authStore = useAuthStore()
+const tasks = ref<TaskResponse[]>([])
+const selectedTask = ref<TaskResponse | null>(null)
+const showForm = ref(false)
+const loading = ref(false)
+const errorMessage = ref('')
+const priorityFilter = ref('')
+const statusFilter = ref('')
+const statuses: TaskStatus[] = ['TODO', 'IN_PROGRESS', 'COMPLETED']
+const isLeader = computed(() => props.team.leaderId === authStore.user?.userId)
+const filteredTasks = computed(() =>
+  tasks.value.filter(
+    (task) =>
+      (!priorityFilter.value || task.priority === priorityFilter.value) &&
+      (!statusFilter.value || task.status === statusFilter.value),
+  ),
+)
+async function loadTasks() {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    tasks.value = await getTeamTasks(props.team.id)
+  } catch {
+    errorMessage.value = 'Failed to load tasks'
+  } finally {
+    loading.value = false
+  }
+}
+
+function openForm(task: TaskResponse | null = null) {
+  selectedTask.value = task
+  showForm.value = true
+}
+function handleSaved() {
+  showForm.value = false
+  loadTasks()
+}
+function getMemberName(userId: number) {
+  return props.team.members.find((member) => member.id === userId)?.name
+}
+async function changeStatus(task: TaskResponse, event: Event) {
+  const input = event.target as HTMLSelectElement
+  const status = input.value as TaskStatus
+  errorMessage.value = ''
+  input.disabled = true
+  try {
+    const updated = await updateTaskStatus(task.id, { status })
+    task.status = updated.status
+  } catch {
+    input.value = task.status
+    errorMessage.value = 'Failed to update status'
+  } finally {
+    input.disabled = false
+  }
+}
+async function handleDelete(taskId: number) {
+  if (!confirm('Delete this task?')) return
+  errorMessage.value = ''
+  try {
+    await deleteTask(taskId)
+    tasks.value = tasks.value.filter((task) => task.id !== taskId)
+  } catch {
+    errorMessage.value = 'Failed to delete task'
+  }
+}
+onMounted(loadTasks)
+</script>
+<template>
+  <section>
+    <h2>Team Tasks</h2>
+    <button v-if="isLeader && !showForm" @click="openForm()">Create Task</button>
+    <TaskForm
+      v-if="showForm && isLeader"
+      :key="selectedTask?.id ?? 'new'"
+      :team="team"
+      :hackathon="hackathon"
+      :task="selectedTask"
+      @saved="handleSaved"
+      @cancel="showForm = false"
+    />
+    <div>
+      <select v-model="priorityFilter">
+        <option value="">All Priorities</option>
+        <option value="LOW">Low</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HIGH">High</option>
+      </select>
+      <select v-model="statusFilter">
+        <option value="">All Statuses</option>
+        <option v-for="status in statuses" :key="status" :value="status">
+          {{ status.replace('_', ' ') }}
+        </option>
+      </select>
+    </div>
+    <p v-if="errorMessage" role="alert">
+      {{ errorMessage }}
+    </p>
+    <p v-if="loading">Loading tasks...</p>
+    <p v-else-if="!filteredTasks.length">No tasks found.</p>
+    <table v-else>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Assigned To</th>
+          <th>Priority</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th v-if="isLeader">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="task in filteredTasks" :key="task.id">
+          <td>
+            <strong>{{ task.title }}</strong>
+            <p>{{ task.description }}</p>
+          </td>
+          <td>{{ getMemberName(task.assignedToId) }}</td>
+          <td>{{ task.priority }}</td>
+          <td>{{ new Date(task.dueDate).toLocaleString() }}</td>
+          <td>
+            <select
+              v-if="task.assignedToId === authStore.user?.userId"
+              :value="task.status"
+              @change="changeStatus(task, $event)"
+            >
+              <option v-for="status in statuses" :key="status" :value="status">
+                {{ status.replace('_', ' ') }}
+              </option>
+            </select>
+            <span v-else>
+              {{ task.status.replace('_', ' ') }}
+            </span>
+          </td>
+          <td v-if="isLeader">
+            <button @click="openForm(task)">Edit</button>
+            <button @click="handleDelete(task.id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</template>

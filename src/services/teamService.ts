@@ -16,7 +16,7 @@ export async function getAllTeams(hackathonId:number){
     return response.data;
 }
 
-export async function getMyeams(hackathonId:number){
+export async function getMyeam(hackathonId:number){
     const response=await api.get<TeamResponse>(`/hackathon/${hackathonId}/teams/mine`)
     return response.data;
 }
