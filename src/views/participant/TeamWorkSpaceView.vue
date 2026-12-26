@@ -94,7 +94,7 @@ watch(() => route.params.id, loadWorkspace, {
         <p>Submission Deadline: {{ formatDate(hackathon.endDate) }}</p>
       </section>
       <TeamMembers v-else-if="activeTab === 'members'" :team="team" />
-      <TeamTasks
+      <TeamTask
         v-else-if="activeTab === 'tasks'"
         :key="team.id"
         :team="team"

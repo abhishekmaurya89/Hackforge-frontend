@@ -2,7 +2,7 @@ import type { CreateTeamRequest, JoinTeamRequest, TeamResponse } from "@/types/t
 import api from "./api";
 
 export async function createTeam(hackathonId:number,request:CreateTeamRequest){
-    const response=await api.post<TeamResponse>(`/hackathon/${hackathonId}/teams`,request);
+    const response=await api.post<TeamResponse>(`/hackathons/${hackathonId}/teams`,request);
     return response.data;
 }
 
@@ -12,12 +12,12 @@ export async function joinTeam(request:JoinTeamRequest) {
 }
 
 export async function getAllTeams(hackathonId:number){
-    const response=await api.get<TeamResponse[]>(`/hackathon/${hackathonId}/teams`)
+    const response=await api.get<TeamResponse[]>(`/hackathons/${hackathonId}/teams`)
     return response.data;
 }
 
 export async function getMyeam(hackathonId:number){
-    const response=await api.get<TeamResponse>(`/hackathon/${hackathonId}/teams/mine`)
+    const response=await api.get<TeamResponse>(`/hackathons/${hackathonId}/teams/mine`)
     return response.data;
 }
 

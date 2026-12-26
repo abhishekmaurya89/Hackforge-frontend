@@ -10,3 +10,10 @@ export interface EvaluationResponse extends EvaluationRequest {
   submissionId: number
   judgeId: number
 }
+
+export interface EvaluationProgressResponse {
+  teamId: number
+  teamName: string
+  completedReviews: number
+  pendingJudgeNames: string[]
+}

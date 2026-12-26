@@ -6,11 +6,9 @@ export interface CommentRequest {
 
 export interface CommentView {
   id: number
-  teamId: number
-  taskId: number | null
   authorId: number
   authorName: string
   content: string
-  mentionedUserIds: number[]
+  mentionedUsers: { id: number; name: string }[]
   createdAt: string
 }

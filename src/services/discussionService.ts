@@ -15,7 +15,7 @@ export async function getComments(teamId: number, taskId?: number) {
 }
 
 export async function getMyMentions(teamId: number) {
-  const response = await api.get<CommentView[]>(`/teams/${teamId}/mentions`)
+  const response = await api.get<CommentView[]>(`/teams/${teamId}/comments/mentions`)
 
   return response.data
 }
