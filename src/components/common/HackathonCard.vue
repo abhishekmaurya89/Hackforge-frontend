@@ -19,6 +19,6 @@ function formatDate(date:string){
         <p>Team Size: {{ hackathon.maxTeamSize }}</p>
         <p>Registration Deadline: {{ formatDate(hackathon.registrationDeadline) }}</p>
         <p>Start Date: {{ formatDate(hackathon.startDate) }}</p>
-        <button @click="emit('viewDetails',hackathon)"></button>
+        <button @click="emit('viewDetails',hackathon)">View Details</button>
     </article>
 </template>

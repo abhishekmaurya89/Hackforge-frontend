@@ -35,7 +35,7 @@ async function handleCreateTeam() {
     <form @submit.prevent="handleCreateTeam">
       <div>
         <label for="teamName">Team Name</label>
-        <input type="text" v-model.trim="teamName" placeholder="Enter team name" required />
+        <input type="text" v-model.trim="teamName" minlength="3" maxlength="50" placeholder="Enter team name" required />
       </div>
       <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
       <button type="submit" :disabled="loading">

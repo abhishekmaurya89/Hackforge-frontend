@@ -75,6 +75,7 @@ async function handleDelete(taskId: number) {
   errorMessage.value = ''
   try {
     await deleteTask(taskId)
+    if (discussionTaskId.value === taskId) discussionTaskId.value = null
     tasks.value = tasks.value.filter((task) => task.id !== taskId)
   } catch {
     errorMessage.value = 'Failed to delete task'

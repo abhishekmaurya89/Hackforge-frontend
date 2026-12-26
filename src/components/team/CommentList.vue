@@ -28,7 +28,7 @@ async function handleDelete(commentId: number) {
         {{ new Date(comment.createdAt).toLocaleString() }}
       </small>
       <p>{{ comment.content }}</p>
-      <span v-if="authStore.user && comment.mentionedUserIds.includes(authStore.user.userId)">
+      <span v-if="comment.mentionedUsers.some(member => member.id === authStore.user?.userId)">
         Mentioned you
       </span>
       <button

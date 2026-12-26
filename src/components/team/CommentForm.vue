@@ -3,7 +3,7 @@ import type { MemberResponse, TeamResponse } from '@/types/team'
 import type { CommentView } from '@/types/discussion'
 import { computed, ref } from 'vue'
 import { addComment } from '@/services/discussionService'
-const props = defineProps<{ team: TeamResponse; taskId: number }>()
+const props = defineProps<{ team: TeamResponse; taskId?: number }>()
 const emit = defineEmits<{ posted: [comment: CommentView] }>()
 const content = ref('')
 const loading = ref(false)
@@ -23,7 +23,7 @@ const suggestions = computed(() => {
 function mentionedMember(member: MemberResponse) {
   const index = content.value.lastIndexOf('@')
   content.value = content.value.slice(0, index) + `@${member.name}`
-  if (mentionedMembers.value.some((m) => m.id == member.id)) {
+  if (!mentionedMembers.value.some((m) => m.id === member.id)) {
     mentionedMembers.value.push(member)
   }
 }

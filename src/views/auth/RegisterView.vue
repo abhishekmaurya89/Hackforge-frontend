@@ -1,32 +1,27 @@
 <script setup lang="ts">
+import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/authStore'
 import type { ResgisterRequest, UserRole } from '@/types/auth'
 import axios from 'axios'
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-
 const router = useRouter()
 const authStore = useAuthStore()
 const roles: UserRole[] = ['JUDGE', 'ORGANIZER', 'PARTICIPANT']
-
 const form = reactive<ResgisterRequest>({
   name: '',
   email: '',
   password: '',
   role: 'PARTICIPANT',
 })
-
 const confirmPassword = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
-
 async function handleRegister() {
   if (loading.value) return
-
   errorMessage.value = ''
   form.name = form.name.trim()
   form.email = form.email.trim()
-
   if (!form.name || !form.email || !form.password) {
     errorMessage.value = 'Please complete all required fields'
     return
@@ -39,7 +34,6 @@ async function handleRegister() {
     errorMessage.value = 'Passwords do not match'
     return
   }
-
   loading.value = true
   try {
     await authStore.register(form)
@@ -57,16 +51,16 @@ async function handleRegister() {
   }
 }
 </script>
-
 <template>
-  <main>
-    <h1>Create an account</h1>
-
-    <form @submit.prevent="handleRegister">
+  <AuthLayout>
+    <h2 class="page-title">Create an account</h2>
+    <p class="text-sm text-slate-500 mt-1">Join HackForge and get started</p>
+    <form class="mt-6 space-y-4" @submit.prevent="handleRegister">
       <div>
-        <label for="name">Name</label>
+        <label class="label" for="name">Name</label>
         <input
           id="name"
+          class="input"
           v-model.trim="form.name"
           type="text"
           placeholder="Enter your name"
@@ -75,8 +69,9 @@ async function handleRegister() {
         />
       </div>
       <div>
-        <label for="email">Email</label>
+        <label class="label" for="email">Email</label>
         <input
+          class="input"
           id="email"
           v-model.trim="form.email"
           type="email"
@@ -86,11 +81,12 @@ async function handleRegister() {
         />
       </div>
       <div>
-        <label for="password">Password</label>
+        <label class="label" for="password">Password</label>
         <input
           id="password"
           v-model="form.password"
           type="password"
+          class="input"
           placeholder="Create a password"
           autocomplete="new-password"
           minlength="8"
@@ -98,8 +94,9 @@ async function handleRegister() {
         />
       </div>
       <div>
-        <label for="confirm-password">Confirm password</label>
+        <label class="label" for="confirm-password">Confirm password</label>
         <input
+          class="input"
           id="confirm-password"
           v-model="confirmPassword"
           type="password"
@@ -110,21 +107,19 @@ async function handleRegister() {
         />
       </div>
       <div>
-        <label for="role">Role</label>
-        <select id="role" v-model="form.role">
+        <label class="label" for="role">Role</label>
+        <select class="input" id="role" v-model="form.role">
           <option v-for="role in roles" :key="role" :value="role">{{ role }}</option>
         </select>
       </div>
-
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-      <button type="submit" :disabled="loading">
+      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+      <button class="btn-primary" type="submit" :disabled="loading">
         {{ loading ? 'Creating account...' : 'Register' }}
       </button>
     </form>
-
-    <p>
+    <p class="text-center text-sm text-slate-500 mt-5">
       Already have an account?
-      <RouterLink :to="{ name: 'login' }">Login</RouterLink>
+      <RouterLink class="text-indigo-600 font-medium hover:underline" to="/login">Login</RouterLink>
     </p>
-  </main>
+  </AuthLayout>
 </template>

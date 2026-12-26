@@ -32,7 +32,6 @@ onMounted(loadComments)
     <div v-else>
       <CommentList :comments="comments" @deleted="removeComment" />
       <CommentForm
-        v-if="props.taskId !== undefined"
         :team="props.team"
         :task-id="props.taskId"
         @posted="comments.push($event)"
