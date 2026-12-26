@@ -7,6 +7,7 @@ import type {
   JudgeSelection,
 } from '@/types/hackathon'
 import api from './api'
+import type { SubmissionRespose } from '@/types/submssion'
 
 export async function CreateHackathon(request: CreateHackathonRequest) {
   const response = await api.post<EventView>('/hackathons', request)
@@ -50,4 +51,14 @@ export async function getHackathonsById(hackathonId: number) {
 export async function getJoinedHackathons() {
   const response = await api.get<HackathonResponse[]>('/participants/me/hackathons')
   return response.data
+}
+
+export async function getAssignedHackathons() {
+  const response=await api.get<HackathonResponse>('judges/me/hackathons')
+  return response.data;
+}
+
+export async function getAllHackathonSubmissions(hackathonId:number) {
+  const response=await api.get<SubmissionRespose[]>(`/hackathons/${hackathonId}/submissions`)
+  return response.data;
 }

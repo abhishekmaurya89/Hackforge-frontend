@@ -25,32 +25,23 @@ function viewDetails(hackathon: HackathonResponse) {
     params: { id: hackathon.id },
   })
 }
-
 onMounted(loadHackathons)
 </script>
-
 <template>
   <div>
     <h1>My Hackathons</h1>
-
     <button type="button" @click="loadHackathons" :disabled="loading">Refresh</button>
-
     <p v-if="loading">Loading hackathons...</p>
-
     <p v-else-if="errorMessage" role="alert">
       {{ errorMessage }}
     </p>
-
     <div v-else-if="!hackathons.length">
       <p>You haven't joined any hackathons yet.</p>
-
       <RouterLink :to="{ name: 'participant' }"> Explore Hackathons </RouterLink>
     </div>
-
     <div v-else>
       <div v-for="hackathon in hackathons" :key="hackathon.id">
         <HackathonCard :hackathon="hackathon" @view-details="viewDetails" />
-
         <RouterLink
           :to="{
             name: 'team-workspace',

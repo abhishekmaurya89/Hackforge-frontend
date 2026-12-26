@@ -2,6 +2,7 @@ import MainLayout from '@/layouts/MainLayout.vue'
 import { useAuthStore } from '@/stores/authStore'
 import LoginView from '@/views/auth/LoginView.vue'
 import RegisterView from '@/views/auth/RegisterView.vue'
+import JudgeDashboardView from '@/views/judge/JudgeDashboardView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -60,6 +61,11 @@ const router = createRouter({
         },
       ],
     },
+    {
+      path:'judge',
+      name:'judge-dashboard',
+      component:JudgeDashboardView,
+    }
   ],
 })
 

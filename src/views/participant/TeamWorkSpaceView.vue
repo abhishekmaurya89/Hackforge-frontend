@@ -10,8 +10,9 @@ import TeamMembers from '@/components/team/TeamMembers.vue'
 import TeamTask from '@/components/team/TeamTask.vue'
 import Discussion from '@/components/team/Discussions.vue'
 import Mentions from '@/components/team/Mentions.vue'
+import TeamSubmission from '@/components/team/TeamSubmission.vue'
 const route = useRoute()
-type WorkspaceTab = 'overview' | 'members' | 'tasks' | 'discussion' | 'mentions'
+type WorkspaceTab = 'overview' | 'members' | 'tasks' | 'discussion' | 'mentions' | 'submission'
 const activeTab = ref<WorkspaceTab>('overview')
 const team = ref<TeamResponse | null>(null)
 const hackathon = ref<HackathonResponse | null>(null)
@@ -72,6 +73,9 @@ watch(() => route.params.id, loadWorkspace, {
         <button :disabled="activeTab === 'mentions'" @click="activeTab = 'mentions'">
           My Mentions
         </button>
+        <button :disabled="activeTab === 'submission'" @click="activeTab = 'submission'">
+          Submission
+        </button>
       </nav>
       <hr />
       <section v-if="activeTab === 'overview'">
@@ -98,6 +102,11 @@ watch(() => route.params.id, loadWorkspace, {
       />
       <Discussion v-else-if="activeTab === 'discussion'" :team="team" />
       <Mentions v-else-if="activeTab === 'mentions'" :team-id="team.id" />
+      <TeamSubmission
+        v-else-if="activeTab === 'submission'"
+        :team-id="team.id"
+        :hackathon="hackathon"
+      />
     </div>
   </div>
 </template>
