@@ -5,11 +5,13 @@ import { useAuthStore } from '@/stores/authStore'
 import { getTeamTasks, updateTaskStatus, deleteTask } from '@/services/taskService'
 import type { TaskResponse, TaskStatus } from '@/types/task'
 import type { TeamResponse } from '@/types/team'
+import Discussion from './Discussions.vue'
 import type { HackathonResponse } from '@/types/hackathon'
 const props = defineProps<{
   team: TeamResponse
   hackathon: HackathonResponse
 }>()
+const discussionTaskId = ref<number | null>(null)
 const authStore = useAuthStore()
 const tasks = ref<TaskResponse[]>([])
 const selectedTask = ref<TaskResponse | null>(null)
@@ -46,6 +48,9 @@ function openForm(task: TaskResponse | null = null) {
 function handleSaved() {
   showForm.value = false
   loadTasks()
+}
+function toggleDiscussion(taskId: number) {
+  discussionTaskId.value = discussionTaskId.value === taskId ? null : taskId
 }
 function getMemberName(userId: number) {
   return props.team.members.find((member) => member.id === userId)?.name
@@ -117,6 +122,7 @@ onMounted(loadTasks)
           <th>Priority</th>
           <th>Due Date</th>
           <th>Status</th>
+          <th>Discussion</th>
           <th v-if="isLeader">Actions</th>
         </tr>
       </thead>
@@ -147,8 +153,19 @@ onMounted(loadTasks)
             <button @click="openForm(task)">Edit</button>
             <button @click="handleDelete(task.id)">Delete</button>
           </td>
+          <td>
+            <button @click="toggleDiscussion(task.id)">
+              {{ discussionTaskId === task.id ? 'Close' : 'Discuss' }}
+            </button>
+          </td>
         </tr>
       </tbody>
     </table>
+    <Discussion
+      v-if="discussionTaskId !== null"
+      :key="discussionTaskId"
+      :team="team"
+      :task-id="discussionTaskId"
+    />
   </section>
 </template>

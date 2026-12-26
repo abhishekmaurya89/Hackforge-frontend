@@ -35,7 +35,7 @@ async function loadHackathon() {
     hackathon.value = event
     selectedJudges.value = [...event.assignedJudges]
   } catch {
-    errorMessage.value = 'Unable to load this hackathon. Check that you are its organizer.'
+    errorMessage.value = 'Unable to load this hackathon.'
   } finally {
     loading.value = false
   }
@@ -56,7 +56,7 @@ async function handleUpdateJudges() {
       selectedJudges.value = [...event.assignedJudges]
       errorMessage.value = 'Results were published before your changes could be saved.'
     } else {
-      errorMessage.value = 'Could not save judge assignments. Please try again.'
+      errorMessage.value = 'Could not save judge assignments'
     }
   } finally {
     saving.value = false
