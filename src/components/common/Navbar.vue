@@ -48,14 +48,23 @@ function handleLogout() {
           Assigned Hackathons
         </RouterLink>
 
-        <RouterLink
-          v-else-if="authStore.role === 'ORGANIZER'"
-          to="/organizer"
-          class="hover:text-indigo-700"
-          exact-active-class="text-indigo-600"
-        >
-          Organizer Dashboard
-        </RouterLink>
+        <template v-else-if="authStore.role === 'ORGANIZER'">
+          <RouterLink
+            :to="{ name: 'organizer' }"
+            class="hover:text-indigo-700"
+            exact-active-class="text-indigo-600"
+          >
+            Organizer Dashboard
+          </RouterLink>
+
+          <RouterLink
+            :to="{ name: 'create-hackathon' }"
+            class="hover:text-indigo-700"
+            exact-active-class="text-indigo-600"
+          >
+            Create Hackathon
+          </RouterLink>
+        </template>
       </nav>
 
       <div class="ml-auto flex min-w-0 items-center gap-4 text-sm">

@@ -32,21 +32,34 @@ onMounted(loadHackathons)
 <template>
   <div>
     <h1>My Hackathons</h1>
-    <p v-if="loading">Loading...</p>
+
+    <button type="button" @click="loadHackathons" :disabled="loading">Refresh</button>
+
+    <p v-if="loading">Loading hackathons...</p>
+
     <p v-else-if="errorMessage" role="alert">
       {{ errorMessage }}
     </p>
+
     <div v-else-if="!hackathons.length">
       <p>You haven't joined any hackathons yet.</p>
-      <RouterLink to="/participant"> Explore Hackathons </RouterLink>
+
+      <RouterLink :to="{ name: 'participant' }"> Explore Hackathons </RouterLink>
     </div>
+
     <div v-else>
-      <HackathonCard
-        v-for="hackathon in hackathons"
-        :key="hackathon.id"
-        :hackathon="hackathon"
-        @view-details="viewDetails"
-      />
+      <div v-for="hackathon in hackathons" :key="hackathon.id">
+        <HackathonCard :hackathon="hackathon" @view-details="viewDetails" />
+
+        <RouterLink
+          :to="{
+            name: 'team-workspace',
+            params: { id: hackathon.id },
+          }"
+        >
+          Open Team Workspace
+        </RouterLink>
+      </div>
     </div>
   </div>
 </template>

@@ -84,7 +84,6 @@ watch(() => route.params.id, loadDetails, {
       <section>
         <h2>Event Details</h2>
         <p>Maximum team size: {{ hackathon.maxTeamSize }}</p>
-        <p>Maximum team size: {{ hackathon.maxTeamSize }}</p>
         <p>Registration deadline: {{ formatDate(hackathon.registrationDeadline) }}</p>
         <p>Start Date: {{ formatDate(hackathon.startDate) }}</p>
         <p>End Date: {{ formatDate(hackathon.endDate) }}</p>
@@ -95,9 +94,9 @@ watch(() => route.params.id, loadDetails, {
           <p>{{ myTeam.members.length }}/{{ hackathon.maxTeamSize }}</p>
           <p v-if="myTeam.inviteCode">invite Code: {{ myTeam.inviteCode }}</p>
           <ul>
-            <li v-for="member in myTeam.members">
+            <li v-for="member in myTeam.members" :key="member.id">
               {{ member.name }}
-              <span v-if="member.id == myTeam.leaderId">(Leader)</span>
+              <span v-if="member.id === myTeam.leaderId"> (Leader) </span>
             </li>
           </ul>
           <RouterLink
@@ -110,24 +109,30 @@ watch(() => route.params.id, loadDetails, {
           </RouterLink>
         </section>
         <section v-else-if="hackathon.registrationOpen">
-          <h2>Participate in hackathon</h2>
-          <button @click="teamAction = 'create'">Create Team</button>
-          <button @click="teamAction = 'join'">Join Team</button>
+          <h2>Participate in Hackathon</h2>
+
+          <div v-if="!teamAction">
+            <button type="button" @click="teamAction = 'create'">Create Team</button>
+
+            <button type="button" @click="teamAction = 'join'">Join Team</button>
+          </div>
+
           <CreateTeam
             v-if="teamAction === 'create'"
-            :hackathonId="hackathon.id"
+            :hackathon-id="hackathon.id"
             @created="hadleTeamSuccess"
-          ></CreateTeam>
-          <div v-if="teamAction == 'join'">
-            <JoinTeam
-              v-if="teamAction == 'join'"
-              :hackathonId="hackathon.id"
-              @joined="hadleTeamSuccess"
-            />
-          </div>
-          <button v-if="teamAction" @click="teamAction == null">Cancel</button>
+          />
+
+          <JoinTeam
+            v-if="teamAction === 'join'"
+            :hackathon-id="hackathon.id"
+            @joined="hadleTeamSuccess"
+          />
+
+          <button v-if="teamAction" type="button" @click="teamAction = null">Cancel</button>
         </section>
-        <p v-else>Registration is Closed</p>
+
+        <p v-else>Registration is closed</p>
       </section>
     </div>
   </div>

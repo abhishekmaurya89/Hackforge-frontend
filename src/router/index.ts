@@ -32,6 +32,34 @@ const router = createRouter({
         },
       ],
     },
+    {
+      path: '/participant',
+      component: MainLayout,
+      beforeEnter: () => useAuthStore().role === 'PARTICIPANT' || { name: 'login' },
+
+      children: [
+        {
+          path: '',
+          name: 'participant',
+          component: () => import('@/views/participant/ExploreHackathonView.vue'),
+        },
+        {
+          path: 'hackathons/:id(\\d+)',
+          name: 'hackathon-details',
+          component: () => import('@/views/participant/HackathonDetailsView.vue'),
+        },
+        {
+          path: 'my-hackathons',
+          name: 'my-hackathons',
+          component: () => import('@/views/participant/MyHackathonsView.vue'),
+        },
+        {
+          path: 'hackathons/:id(\\d+)/workspace',
+          name: 'team-workspace',
+          component: () => import('@/views/participant/TeamWorkSpaceView.vue'),
+        },
+      ],
+    },
   ],
 })
 
