@@ -1,51 +1,89 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
+import { addComment } from '@/services/discussionService'
 import type { MemberResponse, TeamResponse } from '@/types/team'
 import type { CommentView } from '@/types/discussion'
-import { computed, ref } from 'vue'
-import { addComment } from '@/services/discussionService'
+import { isNameCharacter, splitComment } from './mentions'
 const props = defineProps<{ team: TeamResponse; taskId?: number }>()
 const emit = defineEmits<{ posted: [comment: CommentView] }>()
+const authStore = useAuthStore()
 const content = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
-const mentionedMembers = ref<MemberResponse[]>([])
-const lastWord = computed(() => {
-  return content.value.split(/\s/).pop() || ''
-})
-const suggestions = computed(() => {
-  if (!lastWord.value.startsWith('@')) {
+const suggestions = ref<MemberResponse[]>([])
+const selectedMembers = ref<MemberResponse[]>([])
+const input = ref<HTMLTextAreaElement | null>(null)
+const highlights = ref<HTMLDivElement | null>(null)
+const teammates = computed(() =>
+  props.team.members.filter((member) => member.id !== authStore.user?.userId),
+)
+const draft = computed(() => splitComment(content.value, teammates.value, selectedMembers.value))
+function findTeammates() {
+  const box = input.value
+  suggestions.value = []
+  if (!box || loading.value) return
+  const beforeCursor = box.value.slice(0, box.selectionStart)
+  const at = beforeCursor.lastIndexOf('@')
+  if (at < 0 || beforeCursor.endsWith(' ')) return
+  if (isNameCharacter(beforeCursor.charAt(at - 1))) return
+  const search = beforeCursor.slice(at + 1).toLowerCase()
+  suggestions.value = teammates.value.filter(
+    (member) =>
+      member.name.toLowerCase().startsWith(search) &&
+      !draft.value.mentionedUserIds.includes(member.id),
+  )
+}
+function handleInput() {
+  errorMessage.value = ''
+  const ids = draft.value.mentionedUserIds
+  selectedMembers.value = selectedMembers.value.filter((member) => ids.includes(member.id))
+  findTeammates()
+}
+function insertMention(member: MemberResponse) {
+  const box = input.value
+  if (!box || loading.value) return
+  if (draft.value.mentionedUserIds.includes(member.id)) return
+  const end = box.selectionStart
+  const start = box.value.slice(0, end).lastIndexOf('@')
+  if (start < 0) return
+  const remaining = box.maxLength - box.value.length + (end - start)
+  const next = box.value.charAt(end)
+  let mention = '@' + member.name
+  if (isNameCharacter(next) || (!next && mention.length < remaining)) {
+    mention += ' '
+  }
+  if (mention.length > remaining) {
+    errorMessage.value = 'This mention would exceed the 2,000 character limit.'
     return
   }
-  const keyword = lastWord.value.slice(1).toLowerCase()
-  return props.team.members.filter((member) => member.name.toLowerCase().startsWith(keyword))
-})
-
-function mentionedMember(member: MemberResponse) {
-  const index = content.value.lastIndexOf('@')
-  content.value = content.value.slice(0, index) + `@${member.name}`
-  if (!mentionedMembers.value.some((m) => m.id === member.id)) {
-    mentionedMembers.value.push(member)
+  box.setRangeText(mention, start, end, 'end')
+  content.value = box.value
+  selectedMembers.value.push(member)
+  suggestions.value = []
+  errorMessage.value = ''
+  box.focus()
+}
+function syncScroll() {
+  if (input.value && highlights.value) {
+    highlights.value.scrollTop = input.value.scrollTop
   }
 }
-
 async function postComment() {
-  if (!content.value.trim()) {
-    return
-  }
+  const text = content.value.trim()
+  if (!text || loading.value || draft.value.duplicateName) return
   loading.value = true
   errorMessage.value = ''
-  const mentionedUserIds = mentionedMembers.value
-    .filter((member) => content.value.includes(`@${member.name}`))
-    .map((member) => member.id)
   try {
     const comment = await addComment(props.team.id, {
-      content: content.value.trim(),
+      content: text,
       taskId: props.taskId,
-      mentionedUserIds,
+      mentionedUserIds: draft.value.mentionedUserIds,
     })
     emit('posted', comment)
     content.value = ''
-    mentionedMembers.value = []
+    selectedMembers.value = []
+    suggestions.value = []
   } catch {
     errorMessage.value = 'Failed to post comment'
   } finally {
@@ -55,36 +93,59 @@ async function postComment() {
 </script>
 <template>
   <form class="space-y-3" @submit.prevent="postComment">
-    <textarea
-      class="input"
-      v-model="content"
-      placeholder="Write a comment. Use @ to mention teammates"
-      aria-label="Write a comment"
-      rows="3"
-      maxlength="2000"
-      :disabled="loading"
-    ></textarea>
+    <div class="relative">
+      <div
+        ref="highlights"
+        aria-hidden="true"
+        class="input absolute inset-0 pointer-events-none overflow-hidden border-transparent text-transparent whitespace-pre-wrap wrap-break-word"
+      >
+        <span
+          v-for="(part, index) in draft.parts"
+          :key="index"
+          :class="{ 'rounded bg-indigo-100': part.highlighted }"
+          >{{ part.text }}</span><br />
+      </div>
+      <textarea
+        ref="input"
+        v-model="content"
+        class="input relative block bg-transparent whitespace-pre-wrap wrap-break-word"
+        placeholder="Write a comment. Use @ to mention teammates"
+        aria-label="Write a comment"
+        rows="3"
+        maxlength="2000"
+        :disabled="loading"
+        @input="handleInput"
+        @click="findTeammates"
+        @keyup="findTeammates"
+        @scroll="syncScroll"
+      ></textarea>
+    </div>
     <div
-      v-if="suggestions?.length"
-      class="border border-slate-200 rounded-lg max-h-40 overflow-y-auto"
+      v-if="suggestions.length"
+      class="max-h-40 overflow-y-auto rounded-lg border border-slate-200"
     >
       <button
         v-for="member in suggestions"
         :key="member.id"
         type="button"
-        class="block w-full text-left text-sm px-4 py-2 hover:bg-indigo-50 cursor-pointer"
+        class="block w-full cursor-pointer px-4 py-2 text-left text-sm hover:bg-indigo-50"
         :disabled="loading"
-        @click="mentionedMember(member)"
+        @mousedown.prevent
+        @click="insertMention(member)"
       >
         {{ member.name }}
       </button>
     </div>
-    <p v-if="errorMessage" class="error">
+    <p v-else-if="errorMessage" class="error" role="alert">
       {{ errorMessage }}
     </p>
-    <div class="flex justify-between items-center">
+    <div class="flex items-center justify-between">
       <span class="text-xs text-slate-500"> {{ content.length }} / 2000 </span>
-      <button type="submit" class="btn-primary" :disabled="loading || !content.trim()">
+      <button
+        type="submit"
+        class="btn-primary"
+        :disabled="loading || !content.trim() || !!draft.duplicateName"
+      >
         {{ loading ? 'Posting...' : 'Post Comment' }}
       </button>
     </div>
