@@ -46,112 +46,124 @@ async function loadWorkspace() {
     }
   }
 }
+const tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'members', label: 'Members' },
+  { id: 'tasks', label: 'Tasks' },
+  { id: 'discussion', label: 'Discussion' },
+  { id: 'mentions', label: 'My Mentions' },
+  { id: 'submission', label: 'Submission' },
+] as const
+const copied = ref(false)
+async function copyInviteCode() {
+  const code = team.value?.inviteCode
+  if (!code) return
+  try {
+    await navigator.clipboard.writeText(code)
+    copied.value = true
+    setTimeout(() => {
+      copied.value = false
+    }, 2000)
+  } catch {
+    window.prompt('Copy your invite code', code)
+  }
+}
 function formatDate(date: string) {
-  return new Date(date).toLocaleString()
+  return new Date(date).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
 }
 watch(() => route.params.id, loadWorkspace, {
   immediate: true,
 })
 </script>
 <template>
-  <div class="space-y-6">
-    <RouterLink to="/participant/my-hackathons" class="text-sm text-indigo-600 hover:underline"
-      >Back to My Hackathons
+  <div class="space-y-6 font-sans">
+    <RouterLink
+      to="/participant/my-hackathons"
+      class="text-sm font-medium text-slate-500 hover:text-indigo-600"
+    >
+      Back to My Hackathons
     </RouterLink>
     <p v-if="loading" class="text-slate-500">Loading workspace...</p>
     <p v-else-if="errorMessage" class="error">
       {{ errorMessage }}
     </p>
     <div v-else-if="team && hackathon" class="space-y-6">
-      <div>
-        <h1 class="page-title">{{ team.name }}</h1>
-        <p class="text-slate-500 mt-1">
-          {{ hackathon.title }}
-        </p>
+      <div class="bg-slate-900 text-white rounded-xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-5">
+          <div>
+            <p class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">
+              Team Workspace
+            </p>
+            <h1 class="text-3xl font-bold mt-2">
+              {{ team.name }}
+            </h1>
+            <p class="text-slate-300 mt-1">
+              {{ hackathon.title }}
+            </p>
+          </div>
+          <div class="flex items-center gap-5">
+            <div>
+              <p class="text-sm text-slate-400">Team Members</p>
+              <p class="text-xl font-semibold">
+                {{ team.members.length }} / {{ hackathon.maxTeamSize }}
+              </p>
+            </div>
+            <button v-if="team.inviteCode" class="btn-primary" @click="copyInviteCode">
+              {{ copied ? 'Copied!' : 'Copy Invite Code' }}
+            </button>
+          </div>
+        </div>
       </div>
-      <nav class="flex flex-wrap border-b border-slate-200">
+      <nav class="flex gap-5 overflow-x-auto border-b border-slate-200">
         <button
-          class="tab-btn"
-          :disabled="activeTab === 'overview'"
-          @click="activeTab = 'overview'"
+          v-for="tab in tabs"
+          :key="tab.id"
+          class="px-2 py-3 text-sm font-semibold border-b-2 whitespace-nowrap cursor-pointer"
+          :class="
+            activeTab === tab.id
+              ? 'text-indigo-600 border-indigo-600'
+              : 'text-slate-500 border-transparent hover:text-indigo-600'
+          "
+          @click="activeTab = tab.id"
         >
-          Overview
-        </button>
-        <button class="tab-btn" :disabled="activeTab === 'members'" @click="activeTab = 'members'">
-          Members
-        </button>
-        <button class="tab-btn" :disabled="activeTab === 'tasks'" @click="activeTab = 'tasks'">
-          Tasks
-        </button>
-        <button
-          class="tab-btn"
-          :disabled="activeTab === 'discussion'"
-          @click="activeTab = 'discussion'"
-        >
-          Discussion
-        </button>
-        <button
-          class="tab-btn"
-          :disabled="activeTab === 'mentions'"
-          @click="activeTab = 'mentions'"
-        >
-          My Mentions
-        </button>
-        <button
-          class="tab-btn"
-          :disabled="activeTab === 'submission'"
-          @click="activeTab = 'submission'"
-        >
-          Submission
+          {{ tab.label }}
         </button>
       </nav>
-      <section v-if="activeTab === 'overview'" class="grid lg:grid-cols-3 gap-6 items-start">
+      <section v-if="activeTab === 'overview'" class="grid lg:grid-cols-3 gap-6">
         <div class="card lg:col-span-2 space-y-6">
           <div>
-            <h3 class="section-title">Problem Statement</h3>
-
-            <p class="text-slate-600">
+            <h2 class="text-lg font-semibold text-slate-900">Problem Statement</h2>
+            <p class="text-slate-600 mt-2 leading-7">
               {{ hackathon.problemStatement }}
             </p>
           </div>
-
-          <div>
-            <h3 class="section-title">Expected Outcome</h3>
-            <p class="text-slate-600">
+          <div class="border-t border-slate-200 pt-5">
+            <h2 class="text-lg font-semibold text-slate-900">Expected Outcome</h2>
+            <p class="text-slate-600 mt-2 leading-7">
               {{ hackathon.expectedOutcome }}
             </p>
           </div>
         </div>
-        <div class="space-y-6">
-          <div class="card space-y-3">
-            <h3 class="section-title">Team Overview</h3>
-            <p class="text-sm">
-              Team Members:
-              <span class="font-semibold">
-                {{ team.members.length }} / {{ hackathon.maxTeamSize }}
-              </span>
-            </p>
-            <p v-if="team.inviteCode" class="text-sm">
-              Invite Code:
-              <span class="font-semibold text-indigo-600">
-                {{ team.inviteCode }}
-              </span>
+        <div class="card space-y-5">
+          <h2 class="text-lg font-semibold text-slate-900">Important Dates</h2>
+          <div>
+            <p class="text-sm text-slate-500">Start Date</p>
+            <p class="font-semibold mt-1">
+              {{ formatDate(hackathon.startDate) }}
             </p>
           </div>
-          <div class="card space-y-3 text-sm">
-            <h3 class="section-title">Important Dates</h3>
-            <div>
-              <p class="text-slate-500">Start Date</p>
-              <p class="font-medium">
-                {{ formatDate(hackathon.startDate) }}
-              </p>
-            </div>
-            <div>
-              <p class="text-slate-500">Submission Deadline</p>
-              <p class="font-medium text-red-600">
-                {{ formatDate(hackathon.endDate) }}
-              </p>
-            </div>
+          <div class="border-t border-slate-200 pt-4">
+            <p class="text-sm text-slate-500">Submission Deadline</p>
+            <p class="font-semibold text-indigo-600 mt-1">
+              {{ formatDate(hackathon.endDate) }}
+            </p>
           </div>
         </div>
       </section>

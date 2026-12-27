@@ -23,11 +23,18 @@ function removeComment(commentId: number) {
 onMounted(loadMentions)
 </script>
 <template>
-  <div>
-    <h3>My Mentions</h3>
-    <p v-if="loading">Loading mentions...</p>
-    <p v-else-if="errorMessage">{{ errorMessage }}</p>
-    <p v-else-if="!mentions.length">No mentions yet</p>
+  <div class="card space-y-4">
+    <div class="flex items-center gap-3">
+      <h3 class="text-lg font-semibold">My Mentions</h3>
+      <span v-if="!loading && !errorMessage" class="badge badge-blue">
+        {{ mentions.length }}
+      </span>
+    </div>
+    <p v-if="loading" class="text-slate-500">Loading mentions...</p>
+    <p v-else-if="errorMessage" class="error">
+      {{ errorMessage }}
+    </p>
+    <p v-else-if="!mentions.length" class="text-center text-slate-500 py-6">No mentions yet.</p>
     <CommentList v-else :comments="mentions" @deleted="removeComment" />
   </div>
 </template>

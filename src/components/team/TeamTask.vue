@@ -84,84 +84,142 @@ async function handleDelete(taskId: number) {
 onMounted(loadTasks)
 </script>
 <template>
-  <section>
-    <h2>Team Tasks</h2>
-    <button v-if="isLeader && !showForm" @click="openForm()">Create Task</button>
-    <TaskForm
-      v-if="showForm && isLeader"
-      :key="selectedTask?.id ?? 'new'"
-      :team="team"
-      :hackathon="hackathon"
-      :task="selectedTask"
-      @saved="handleSaved"
-      @cancel="showForm = false"
-    />
-    <div>
-      <select v-model="priorityFilter">
-        <option value="">All Priorities</option>
-        <option value="LOW">Low</option>
-        <option value="MEDIUM">Medium</option>
-        <option value="HIGH">High</option>
-      </select>
-      <select v-model="statusFilter">
-        <option value="">All Statuses</option>
-        <option v-for="status in statuses" :key="status" :value="status">
-          {{ status.replace('_', ' ') }}
-        </option>
-      </select>
+  <section class="space-y-6">
+    <div class="card space-y-5">
+      <div class="flex justify-between items-center">
+        <h2 class="section-title">Team Tasks</h2>
+
+        <button v-if="isLeader && !showForm" class="btn-primary" @click="openForm()">
+          Create Task
+        </button>
+      </div>
+      <TaskForm
+        v-if="showForm && isLeader"
+        :key="selectedTask?.id ?? 'new'"
+        :team="team"
+        :hackathon="hackathon"
+        :task="selectedTask"
+        @saved="handleSaved"
+        @cancel="showForm = false"
+      />
+      <div class="flex flex-col sm:flex-row gap-3">
+        <select v-model="priorityFilter" class="input sm:w-44" aria-label="Filter by priority">
+          <option value="">All Priorities</option>
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+        <select v-model="statusFilter" class="input sm:w-44" aria-label="Filter by status">
+          <option value="">All Statuses</option>
+
+          <option v-for="status in statuses" :key="status" :value="status">
+            {{ status.replace('_', ' ') }}
+          </option>
+        </select>
+      </div>
+      <p v-if="errorMessage" class="error" role="alert">
+        {{ errorMessage }}
+      </p>
+      <p v-if="loading" class="text-slate-500">Loading tasks...</p>
+      <p v-else-if="!filteredTasks.length && !errorMessage" class="text-center text-slate-500 py-6">
+        No tasks found.
+      </p>
+      <div v-else-if="filteredTasks.length" class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Assigned To</th>
+              <th>Priority</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Discussion</th>
+              <th v-if="isLeader">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="task in filteredTasks" :key="task.id">
+              <td>
+                <p class="font-semibold">
+                  {{ task.title }}
+                </p>
+                <p class="text-xs text-slate-500 mt-1">
+                  {{ task.description }}
+                </p>
+              </td>
+              <td>
+                {{ getMemberName(task.assignedToId) }}
+              </td>
+              <td>
+                <span
+                  class="badge"
+                  :class="{
+                    'badge-green': task.priority === 'LOW',
+                    'badge-yellow': task.priority === 'MEDIUM',
+                    'badge-red': task.priority === 'HIGH',
+                  }"
+                >
+                  {{ task.priority }}
+                </span>
+              </td>
+
+              <td>
+                {{ new Date(task.dueDate).toLocaleString() }}
+              </td>
+              <td>
+                <select
+                  v-if="task.assignedToId === authStore.user?.userId"
+                  class="input min-w-40 text-sm"
+                  :value="task.status"
+                  :aria-label="`Status of ${task.title}`"
+                  @change="changeStatus(task, $event)"
+                >
+                  <option v-for="status in statuses" :key="status" :value="status">
+                    {{ status.replace('_', ' ') }}
+                  </option>
+                </select>
+                <span
+                  v-else
+                  class="badge whitespace-nowrap"
+                  :class="{
+                    'badge-grey': task.status === 'TODO',
+                    'badge-blue': task.status === 'IN_PROGRESS',
+                    'badge-green': task.status === 'COMPLETED',
+                  }"
+                >
+                  {{ task.status.replace('_', ' ') }}
+                </span>
+              </td>
+              <td>
+                <button
+                  class="text-indigo-600 font-medium cursor-pointer hover:underline"
+                  @click="toggleDiscussion(task.id)"
+                >
+                  {{ discussionTaskId === task.id ? 'Close' : 'Discuss' }}
+                </button>
+              </td>
+              <td v-if="isLeader">
+                <div class="flex gap-3">
+                  <button
+                    class="text-indigo-600 cursor-pointer hover:underline"
+                    @click="openForm(task)"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    class="text-red-600 cursor-pointer hover:underline"
+                    @click="handleDelete(task.id)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-    <p v-if="errorMessage" role="alert">
-      {{ errorMessage }}
-    </p>
-    <p v-if="loading">Loading tasks...</p>
-    <p v-else-if="!filteredTasks.length">No tasks found.</p>
-    <table v-else>
-      <thead>
-        <tr>
-          <th>Task</th>
-          <th>Assigned To</th>
-          <th>Priority</th>
-          <th>Due Date</th>
-          <th>Status</th>
-          <th>Discussion</th>
-          <th v-if="isLeader">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="task in filteredTasks" :key="task.id">
-          <td>
-            <strong>{{ task.title }}</strong>
-            <p>{{ task.description }}</p>
-          </td>
-          <td>{{ getMemberName(task.assignedToId) }}</td>
-          <td>{{ task.priority }}</td>
-          <td>{{ new Date(task.dueDate).toLocaleString() }}</td>
-          <td>
-            <select
-              v-if="task.assignedToId === authStore.user?.userId"
-              :value="task.status"
-              @change="changeStatus(task, $event)"
-            >
-              <option v-for="status in statuses" :key="status" :value="status">
-                {{ status.replace('_', ' ') }}
-              </option>
-            </select>
-            <span v-else>
-              {{ task.status.replace('_', ' ') }}
-            </span>
-          </td>
-          <td v-if="isLeader">
-            <button @click="openForm(task)">Edit</button>
-            <button @click="handleDelete(task.id)">Delete</button>
-          </td>
-          <td>
-            <button @click="toggleDiscussion(task.id)">
-              {{ discussionTaskId === task.id ? 'Close' : 'Discuss' }}
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
     <Discussion
       v-if="discussionTaskId !== null"
       :key="discussionTaskId"

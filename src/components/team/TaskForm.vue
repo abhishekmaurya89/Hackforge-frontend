@@ -41,71 +41,72 @@ async function handleSubmit() {
   }
 }
 </script>
-
 <template>
-  <form @submit.prevent="handleSubmit">
-    <h3>{{ task ? 'Edit Task' : 'Create Task' }}</h3>
-
-    <div>
-      <label for="title">Title</label>
-
-      <input id="title" v-model.trim="form.title" maxlength="255" required />
+  <form class="space-y-4 border-b border-slate-200 pb-5" @submit.prevent="handleSubmit">
+    <h3 class="section-title">
+      {{ task ? 'Edit Task' : 'Create Task' }}
+    </h3>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label for="title" class="label">Task Title</label>
+        <input
+          id="title"
+          class="input"
+          v-model.trim="form.title"
+          placeholder="Enter task title"
+          maxlength="255"
+          required
+        />
+      </div>
+      <div>
+        <label for="priority" class="label">Priority</label>
+        <select id="priority" class="input" v-model="form.priority">
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+      </div>
+      <div>
+        <label for="assignee" class="label">Assign To</label>
+        <select id="assignee" class="input" v-model="form.assignedToId">
+          <option :value="0" disabled>Select member</option>
+          <option v-for="member in team.members" :key="member.id" :value="member.id">
+            {{ member.name }}
+          </option>
+        </select>
+      </div>
+      <div>
+        <label for="dueDate" class="label">Due Date</label>
+        <input
+          id="dueDate"
+          class="input"
+          type="datetime-local"
+          v-model="form.dueDate"
+          :min="hackathon.startDate"
+          :max="hackathon.endDate"
+          required
+        />
+      </div>
     </div>
-
     <div>
-      <label for="description">Description</label>
-
+      <label for="description" class="label">Description</label>
       <textarea
         id="description"
+        class="input"
         v-model.trim="form.description"
+        placeholder="Enter task description"
         maxlength="255"
         rows="3"
       ></textarea>
     </div>
-
-    <div>
-      <label for="priority">Priority</label>
-
-      <select id="priority" v-model="form.priority">
-        <option value="LOW">Low</option>
-        <option value="MEDIUM">Medium</option>
-        <option value="HIGH">High</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="assignee">Assign To</label>
-
-      <select id="assignee" v-model="form.assignedToId">
-        <option :value="0" disabled>Select member</option>
-
-        <option v-for="member in team.members" :key="member.id" :value="member.id">
-          {{ member.name }}
-        </option>
-      </select>
-    </div>
-
-    <div>
-      <label for="dueDate">Due Date</label>
-
-      <input
-        id="dueDate"
-        type="datetime-local"
-        v-model="form.dueDate"
-        :min="hackathon.startDate"
-        :max="hackathon.endDate"
-        required
-      />
-    </div>
-
-    <p v-if="errorMessage" role="alert">
+    <p v-if="errorMessage" class="error" role="alert">
       {{ errorMessage }}
     </p>
-
-    <button type="submit" :disabled="loading">
-      {{ task ? 'Update Task' : 'Create Task' }}
-    </button>
-
-    <button type="button" @click="emit('cancel')">Cancel</button>
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn-secondary" @click="emit('cancel')">Cancel</button>
+      <button type="submit" class="btn-primary" :disabled="loading || !form.assignedToId">
+        {{ task ? 'Update Task' : 'Create Task' }}
+      </button>
+    </div>
   </form>
 </template>

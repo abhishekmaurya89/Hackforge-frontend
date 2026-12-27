@@ -54,27 +54,39 @@ async function postComment() {
 }
 </script>
 <template>
-  <form @submit.prevent="postComment">
+  <form class="space-y-3" @submit.prevent="postComment">
     <textarea
+      class="input"
       v-model="content"
-      placeholder="write a comment"
+      placeholder="Write a comment. Use @ to mention teammates"
+      aria-label="Write a comment"
       rows="3"
       maxlength="2000"
       :disabled="loading"
     ></textarea>
-    <div v-if="suggestions?.length">
+    <div
+      v-if="suggestions?.length"
+      class="border border-slate-200 rounded-lg max-h-40 overflow-y-auto"
+    >
       <button
         v-for="member in suggestions"
         :key="member.id"
         type="button"
+        class="block w-full text-left text-sm px-4 py-2 hover:bg-indigo-50 cursor-pointer"
+        :disabled="loading"
         @click="mentionedMember(member)"
       >
         {{ member.name }}
       </button>
     </div>
-    <p v-if="errorMessage">{{ errorMessage }}</p>
-    <button type="submit" :disabled="loading || !content.trim()">
-      {{ loading ? 'Postng' : 'Post Comment' }}
-    </button>
+    <p v-if="errorMessage" class="error">
+      {{ errorMessage }}
+    </p>
+    <div class="flex justify-between items-center">
+      <span class="text-xs text-slate-500"> {{ content.length }} / 2000 </span>
+      <button type="submit" class="btn-primary" :disabled="loading || !content.trim()">
+        {{ loading ? 'Posting...' : 'Post Comment' }}
+      </button>
+    </div>
   </form>
 </template>

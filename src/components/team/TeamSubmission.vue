@@ -24,6 +24,7 @@ async function loadSubmission() {
   }
 }
 function openForm() {
+  errorMessage.value = ''
   form.value = {
     description: submission.value?.description ?? '',
     techStack: submission.value?.techStack ?? '',
@@ -60,51 +61,101 @@ async function saveSubmission() {
 onMounted(loadSubmission)
 </script>
 <template>
-  <div>
-    <h3>Project Submission</h3>
-    <p v-if="loading">Loading submission...</p>
-    <p v-else-if="loadError">{{ loadError }}</p>
-    <form v-else-if="form" @submit.prevent="saveSubmission">
+  <div class="card space-y-5">
+    <div class="flex justify-between items-center">
+      <h3 class="text-lg font-semibold">Project Submission</h3>
+      <span v-if="submission && !form" class="badge badge-green"> Submitted </span>
+    </div>
+    <p v-if="loading" class="text-slate-500">Loading submission...</p>
+    <p v-else-if="loadError" class="error">
+      {{ loadError }}
+    </p>
+    <form v-else-if="form" class="space-y-4" @submit.prevent="saveSubmission">
       <div>
-        <label for="description">Project Description</label>
-        <textarea id="description" v-model.trim="form.description" rows="5" required></textarea>
+        <label for="description" class="label"> Project Description </label>
+        <textarea
+          class="input"
+          v-model.trim="form.description"
+          placeholder="Describe your project and its features"
+          rows="5"
+          required
+        ></textarea>
       </div>
       <div>
-        <label for="techStack">Tech Stack</label>
-        <input id="techStack" v-model.trim="form.techStack" required />
+        <label for="techStack" class="label">Tech Stack</label>
+        <input
+          class="input"
+          v-model.trim="form.techStack"
+          placeholder="Spring Boot, Vue, MySQL"
+          required
+        />
       </div>
-      <div>
-        <label for="githubUrl">GitHub URL</label>
-        <input id="githubUrl" v-model.trim="form.gitHubUrl" type="url" />
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="githubUrl" class="label">GitHub URL</label>
+          <input
+            class="input"
+            v-model.trim="form.gitHubUrl"
+            type="url"
+            placeholder="https://github.com/username/project"
+          />
+        </div>
+        <div>
+          <label for="demoUrl" class="label">Demo URL</label>
+          <input
+            class="input"
+            v-model.trim="form.demoUrl"
+            type="url"
+            placeholder="https://example.com"
+          />
+        </div>
       </div>
-      <div>
-        <label for="demoUrl">Demo URL</label>
-        <input id="demoUrl" v-model.trim="form.demoUrl" type="url" />
+      <p v-if="errorMessage" class="error">
+        {{ errorMessage }}
+      </p>
+      <div class="flex justify-end gap-3">
+        <button type="button" class="btn-secondary" :disabled="saving" @click="form = null">
+          Cancel
+        </button>
+        <button type="submit" class="btn-primary" :disabled="saving">
+          {{ saving ? 'Saving...' : 'Save Submission' }}
+        </button>
       </div>
-      <p v-if="errorMessage">{{ errorMessage }}</p>
-      <button type="submit" :disabled="saving">
-        {{ saving ? 'Saving...' : 'Save Submission' }}
-      </button>
-      <button type="button" :disabled="saving" @click="form = null">Cancel</button>
     </form>
-    <div v-else>
-      <div v-if="submission">
-        <h4>Project Description</h4>
-        <p>{{ submission.description }}</p>
-        <h4>Tech Stack</h4>
-        <p>{{ submission.techStack }}</p>
-        <p v-if="submission.gitHubUrl">GitHub: {{ submission.gitHubUrl }}</p>
-        <p v-if="submission.demoUrl">Demo: {{ submission.demoUrl }}</p>
-        <p>
+    <div v-else class="space-y-5">
+      <div v-if="submission" class="space-y-4">
+        <div>
+          <h4 class="font-semibold mb-1">Project Description</h4>
+          <p class="text-slate-600 whitespace-pre-wrap">{{ submission.description }}</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-1">Tech Stack</h4>
+          <p class="text-slate-600">
+            {{ submission.techStack }}
+          </p>
+        </div>
+        <div v-if="submission.gitHubUrl">
+          <h4 class="font-semibold mb-1">GitHub URL</h4>
+          <p class="text-indigo-600 break-all">
+            {{ submission.gitHubUrl }}
+          </p>
+        </div>
+        <div v-if="submission.demoUrl">
+          <h4 class="font-semibold mb-1">Demo URL</h4>
+          <p class="text-indigo-600 break-all">
+            {{ submission.demoUrl }}
+          </p>
+        </div>
+        <p class="text-sm text-slate-500 border-t border-slate-200 pt-4">
           Submitted At:
           {{ new Date(submission.submitteAt).toLocaleString() }}
         </p>
       </div>
-      <p v-else>No project submitted.</p>
-      <button v-if="canSubmit()" @click="openForm">
+      <p v-else class="text-slate-500">No project submitted yet.</p>
+      <button v-if="canSubmit()" class="btn-primary" @click="openForm">
         {{ submission ? 'Edit Submission' : 'Submit Project' }}
       </button>
-      <p v-else>Submissions closed.</p>
+      <p v-else class="text-sm text-red-600">Submissions are closed.</p>
     </div>
   </div>
 </template>
