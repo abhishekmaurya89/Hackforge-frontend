@@ -57,32 +57,74 @@ async function saveEvaluatio() {
 onMounted(loadEvaluation)
 </script>
 <template>
-  <div>
-    <h3>Evaluation</h3>
-    <p v-if="loading">Loading evaluation...</p>
-    <p v-else-if="loadError">{{ loadError }}</p>
-    <form v-else @submit.prevent="saveEvaluatio">
-      <div>
-        <label for="Implementation">Implementation</label>
-        <input type="number" v-model.number="form.implementationScore" min="0" max="10" required />
+  <div class="bg-slate-50 rounded-lg p-5 space-y-4">
+    <h3 class="text-lg font-semibold">Evaluation</h3>
+    <p v-if="loading" class="text-slate-500">Loading evaluation...</p>
+    <p v-else-if="loadError" class="error">
+      {{ loadError }}
+    </p>
+    <form v-else class="space-y-4" @submit.prevent="saveEvaluatio">
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label for="implementation" class="label"> Implementation (0–10) </label>
+
+          <input
+            id="implementation"
+            class="input bg-white"
+            type="number"
+            v-model.number="form.implementationScore"
+            min="0"
+            max="10"
+            required
+          />
+        </div>
+        <div>
+          <label for="design" class="label"> Design (0-10) </label>
+          <input
+            id="design"
+            class="input bg-white"
+            type="number"
+            v-model.number="form.designScore"
+            min="0"
+            max="10"
+            required
+          />
+        </div>
+        <div>
+          <label for="impact" class="label"> Impact (0-10) </label>
+          <input
+            id="impact"
+            class="input bg-white"
+            type="number"
+            v-model.number="form.impactScore"
+            min="0"
+            max="10"
+            required
+          />
+        </div>
+      </div>
+      <div class="flex justify-between items-center bg-indigo-50 rounded-lg p-4">
+        <span class="font-medium text-indigo-700"> Total Score </span>
+        <span class="text-xl font-bold text-indigo-700"> {{ totalScore }} / 30 </span>
       </div>
       <div>
-        <label for="DesignScore">DesignScore</label>
-        <input type="number" v-model.number="form.designScore" min="0" max="10" required />
+        <label for="feedback" class="label"> Feedback (optional) </label>
+        <textarea
+          id="feedback"
+          class="input bg-white"
+          v-model.trim="form.feedback"
+          placeholder="Share your feedback about the project"
+          rows="4"
+        ></textarea>
       </div>
-      <div>
-        <label for="Impact">Impact</label>
-        <input type="number" v-model.number="form.impactScore" min="0" max="10" required />
+      <p v-if="message" class="text-sm font-medium" role="status">
+        {{ message }}
+      </p>
+      <div class="flex justify-end">
+        <button type="submit" class="btn-primary" :disabled="saving">
+          {{ saving ? 'Saving...' : evaluationId ? 'Update Evaluation' : 'Submit Evaluation' }}
+        </button>
       </div>
-      <p>Total Score: {{ totalScore }}/30</p>
-      <div>
-        <label for="Feedback">Feedback</label>
-        <textarea v-model.trim="form.feedback" rows="4"></textarea>
-      </div>
-      <p v-if="message">{{ message }}</p>
-      <button type="submit" :disabled="saving">
-        {{ evaluationId ? 'Update Evaluation' : 'Submit Evalution' }}
-      </button>
     </form>
   </div>
 </template>

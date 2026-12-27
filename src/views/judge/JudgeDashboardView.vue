@@ -23,12 +23,21 @@ function vieSubmissions(hackathon: HackathonResponse) {
 onMounted(loadHackathons)
 </script>
 <template>
-  <div>
-    <h1>Assigned hackathon</h1>
-    <p v-if="loading">Loading hackathon...</p>
-    <p v-else-if="errorMessage">{{ errorMessage }}</p>
-    <p v-else-if="!hackathons.length">No hackathon assigned</p>
-    <div v-else>
+  <section class="space-y-6">
+    <div class="flex items-center gap-3">
+      <h1 class="page-title">Assigned Hackathons</h1>
+      <span v-if="!loading && !errorMessage" class="badge badge-grey">
+        {{ hackathons.length }}
+      </span>
+    </div>
+    <p v-if="loading" class="text-center text-slate-500">Loading hackathons...</p>
+    <p v-else-if="errorMessage" class="error" role="alert">
+      {{ errorMessage }}
+    </p>
+    <div v-else-if="!hackathons.length" class="card text-center py-10">
+      <p class="text-slate-500">No hackathons assigned yet.</p>
+    </div>
+    <div v-else class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
       <HackathonCard
         v-for="hackathon in hackathons"
         :key="hackathon.id"
@@ -36,5 +45,5 @@ onMounted(loadHackathons)
         @view-details="vieSubmissions"
       />
     </div>
-  </div>
+  </section>
 </template>

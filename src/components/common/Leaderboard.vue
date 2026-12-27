@@ -37,35 +37,70 @@ async function handlePublish() {
 watch(() => [props.hackathonId, props.preview], loadLeaderboard, { immediate: true })
 </script>
 <template>
-  <div>
-    <h2>{{ preview ? 'Leaderboard Preview' : 'Leaderboard' }}</h2>
-    <button @click="loadLeaderboard" :disabled="loading">Refresh</button>
-    <p v-if="errorMessage">{{ errorMessage }}</p>
-    <p v-if="loading">Loading leaderboard...</p>
-    <table v-else-if="leaderboard.length">
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Team</th>
-          <th>Average Score</th>
-        </tr>
-      </thead>
+  <section class="card space-y-5">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg font-semibold">Leaderboard</h2>
+        <span v-if="preview" class="badge badge-yellow"> Preview </span>
+        <span v-else class="badge badge-green"> Published </span>
+      </div>
+      <button
+        class="btn-secondary disabled:opacity-50"
+        @click="loadLeaderboard"
+        :disabled="loading || publishing"
+      >
+        Refresh
+      </button>
+    </div>
+    <p v-if="errorMessage" class="error" role="alert">
+      {{ errorMessage }}
+    </p>
+    <p v-if="loading" class="text-slate-500">Loading leaderboard...</p>
+    <div v-else-if="leaderboard.length" class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="w-24">Rank</th>
+            <th>Team Name</th>
+            <th class="text-right">Average Score</th>
+          </tr>
+        </thead>
 
-      <tbody>
-        <tr v-for="team in leaderboard" :key="team.teamId">
-          <td>{{ team.rank ?? '-' }}</td>
-          <td>{{ team.teamName }}</td>
-          <td>{{ team.averageScore?.toFixed(2) ?? 'Pending' }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p v-else-if="!errorMessage">No scores available.</p>
-    <button
+        <tbody>
+          <tr v-for="team in leaderboard" :key="team.teamId">
+            <td>
+              <span
+                class="inline-flex items-center justify-center w-8 h-8 rounded-full font-semibold"
+                :class="{
+                  'bg-yellow-100 text-yellow-700': team.rank === 1,
+                  'bg-slate-200 text-slate-700': team.rank === 2,
+                  'bg-orange-100 text-orange-700': team.rank === 3,
+                }"
+              >
+                {{ team.rank ?? '-' }}
+              </span>
+            </td>
+            <td class="font-semibold">
+              {{ team.teamName }}
+            </td>
+            <td class="text-right">
+              <span v-if="team.averageScore != null" class="font-bold text-indigo-600">
+                {{ team.averageScore.toFixed(2) }}
+              </span>
+              <span v-else class="badge badge-yellow"> Pending </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p v-else-if="!errorMessage" class="text-center text-slate-500 py-6">No scores available.</p>
+    <div
       v-if="preview && leaderboard.length"
-      :disabled="publishing || loading"
-      @click="handlePublish"
+      class="flex justify-end border-t border-slate-200 pt-4"
     >
-      {{ publishing ? 'Publishing...' : 'Publish Results' }}
-    </button>
-  </div>
+      <button class="btn-primary" :disabled="publishing || loading" @click="handlePublish">
+        {{ publishing ? 'Publishing...' : 'Publish Results' }}
+      </button>
+    </div>
+  </section>
 </template>

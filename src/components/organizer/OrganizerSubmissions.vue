@@ -39,22 +39,72 @@ function getReviewStatus(teamId: number) {
 onMounted(loadSubmissions)
 </script>
 <template>
-  <div>
-    <h2>Team Submissions</h2>
-    <button @click="loadSubmissions" :disabled="loading">Refresh</button>
-    <p v-if="loading">Loading submissions...</p>
-    <div v-else>
-      <p v-if="errorMessage">{{ errorMessage }}</p>
-      <p v-if="!errorMessage && !submissions.length">No submissions yet.</p>
-      <article v-for="submission in submissions" :key="submission.id">
-        <h3>{{ submission.teamName }}</h3>
-        <p>{{ submission.description }}</p>
-        <p>Tech Stack: {{ submission.techStack }}</p>
-        <p v-if="submission.gitHubUrl">GitHub: {{ submission.gitHubUrl }}</p>
-        <p v-if="submission.demoUrl">Demo: {{ submission.demoUrl }}</p>
-        <p>Evaluation: {{ getReviewStatus(submission.teamId) }}</p>
-        <hr />
+  <section class="card space-y-5">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg font-semibold">Team Submissions</h2>
+        <span class="badge badge-grey">
+          {{ submissions.length }}
+        </span>
+      </div>
+      <button
+        class="btn-secondary disabled:opacity-50"
+        @click="loadSubmissions"
+        :disabled="loading"
+      >
+        Refresh
+      </button>
+    </div>
+    <p v-if="loading" class="text-slate-500">Loading submissions...</p>
+    <div v-else class="space-y-4">
+      <p v-if="errorMessage" class="error" role="alert">
+        {{ errorMessage }}
+      </p>
+      <p v-if="!errorMessage && !submissions.length" class="text-center text-slate-500 py-6">
+        No submissions yet.
+      </p>
+      <article
+        v-for="submission in submissions"
+        :key="submission.id"
+        class="border border-slate-200 rounded-lg p-4 space-y-3"
+      >
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h3 class="font-semibold">
+            {{ submission.teamName }}
+          </h3>
+
+          <span class="badge badge-blue">
+            {{ getReviewStatus(submission.teamId) }}
+          </span>
+        </div>
+        <p class="text-sm text-slate-600">
+          <span class="font-medium">Tech Stack:</span>
+          {{ submission.techStack }}
+        </p>
+        <details class="text-sm">
+          <summary class="text-indigo-600 font-medium cursor-pointer">View Project Details</summary>
+          <div class="mt-3 space-y-3 border-t border-slate-200 pt-3">
+            <div>
+              <h4 class="font-medium mb-1">Project Description</h4>
+              <p class="text-slate-600">
+                {{ submission.description }}
+              </p>
+            </div>
+            <p v-if="submission.gitHubUrl">
+              <span class="font-medium">GitHub:</span>
+              <span class="text-indigo-600 break-all">
+                {{ submission.gitHubUrl }}
+              </span>
+            </p>
+            <p v-if="submission.demoUrl">
+              <span class="font-medium">Demo:</span>
+              <span class="text-indigo-600 break-all">
+                {{ submission.demoUrl }}
+              </span>
+            </p>
+          </div>
+        </details>
       </article>
     </div>
-  </div>
+  </section>
 </template>
