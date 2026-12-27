@@ -65,6 +65,14 @@ function handleLogout() {
             Create Hackathon
           </RouterLink>
         </template>
+
+        <button
+          class="cursor-pointer font-semibold text-slate-600 hover:text-indigo-700"
+          type="button"
+          @click="handleLogout"
+        >
+          Logout
+        </button>
       </nav>
 
       <div class="ml-auto flex min-w-0 max-w-full items-center gap-4 text-sm">
@@ -75,14 +83,6 @@ function handleLogout() {
         <span class="hidden text-xs font-medium text-slate-500 sm:inline">
           {{ authStore.role }}
         </span>
-
-        <button
-          class="cursor-pointer font-semibold text-slate-600 hover:text-indigo-700"
-          type="button"
-          @click="handleLogout"
-        >
-          Logout
-        </button>
       </div>
     </div>
   </header>

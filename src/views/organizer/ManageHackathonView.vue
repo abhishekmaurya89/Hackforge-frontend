@@ -149,7 +149,6 @@ onMounted(loadHackathon)
         </button>
       </div>
       <RegisteredTeams :hackathon-id="hackathon.id" />
-      <!-- Reload scores when the organizer saves a different set of judges. -->
       <div :key="savedJudgeIds.join(',')" class="space-y-6">
         <OrganizerSubmissions :hackathon-id="hackathon.id" />
         <Leaderboard

@@ -1,4 +1,3 @@
-// The same fields appear in both the create and edit forms.
 export interface HackathonDetails {
   title: string
   theme: string

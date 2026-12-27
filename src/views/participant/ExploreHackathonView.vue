@@ -13,7 +13,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 const currentPage = ref(1)
 const now = useEventClock()
-const pageSize = 5
+const pageSize = 6
 async function loadHackathons() {
   loading.value = true
   errorMessage.value = ''
@@ -31,8 +31,10 @@ const filteredHackathon = computed(() => {
     const matchesSearch =
       hackathon.title.toLowerCase().includes(keyword) ||
       hackathon.theme.toLowerCase().includes(keyword)
-    const registrationStatus = hackathon.registrationOpen && now.value < Date.parse(hackathon.registrationDeadline)
-      ? 'Open' : 'Closed'
+    const registrationStatus =
+      hackathon.registrationOpen && now.value < Date.parse(hackathon.registrationDeadline)
+        ? 'Open'
+        : 'Closed'
     const matchesStatus = status.value === 'All' || status.value === registrationStatus
     return matchesSearch && matchesStatus
   })
@@ -41,7 +43,7 @@ const filteredHackathon = computed(() => {
 const totalPages = computed(() => {
   return Math.ceil(filteredHackathon.value.length / pageSize)
 })
-watch(totalPages, pages => {
+watch(totalPages, (pages) => {
   currentPage.value = Math.max(1, Math.min(currentPage.value, pages))
 })
 const paginatedHackathon = computed(() => {
@@ -68,12 +70,19 @@ onMounted(loadHackathons)
     <h1 class="page-title">Explore Hackathons</h1>
     <div class="flex flex-col sm:flex-row gap-3">
       <input
-        class="input sm:flex-1" aria-label="Search hackathons"
+        class="input sm:flex-1"
+        aria-label="Search hackathons"
         type="text"
         v-model="search"
         placeholder="Search by title or theme"
       />
-      <select class="input sm:w-48" aria-label="Registration status" v-model="status" name="status" id="status">
+      <select
+        class="input sm:w-48"
+        aria-label="Registration status"
+        v-model="status"
+        name="status"
+        id="status"
+      >
         <option value="All">All</option>
         <option value="Open">Open</option>
         <option value="Closed">Closed</option>

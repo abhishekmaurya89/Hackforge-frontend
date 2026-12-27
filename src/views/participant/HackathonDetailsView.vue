@@ -116,7 +116,6 @@ watch(() => route.params.id, loadDetails, {
           </section>
         </div>
         <div class="space-y-6">
-          <!-- Event Details -->
           <section class="card space-y-3 text-sm">
             <h2 class="section-title">Event Details</h2>
             <div>
