@@ -1,5 +1,6 @@
 import type {
   CreateHackathonRequest,
+  HackathonDetails,
   EventView,
   HackathonResponse,
   JudgeAssignmentView,
@@ -9,8 +10,13 @@ import type {
 import api from './api'
 import type { SubmissionRespose } from '@/types/submssion'
 
-export async function CreateHackathon(request: CreateHackathonRequest) {
+export async function createHackathon(request: CreateHackathonRequest) {
   const response = await api.post<EventView>('/hackathons', request)
+  return response.data
+}
+
+export async function updateHackathonDetails(id: number, details: HackathonDetails) {
+  const response = await api.put<HackathonResponse>(`/hackathons/${id}/details`, details)
   return response.data
 }
 
@@ -55,11 +61,11 @@ export async function getJoinedHackathons() {
 
 export async function getAssignedHackathons() {
   const [assigned, events] = await Promise.all([getMyHackathons(), getAllHackathons()])
-  const ids = new Set(assigned.map(event => event.id))
-  return events.filter(event => ids.has(event.id))
+  const ids = new Set(assigned.map((event) => event.id))
+  return events.filter((event) => ids.has(event.id))
 }
 
-export async function getAllHackathonSubmissions(hackathonId:number) {
-  const response=await api.get<SubmissionRespose[]>(`/hackathons/${hackathonId}/submissions`)
-  return response.data;
+export async function getAllHackathonSubmissions(hackathonId: number) {
+  const response = await api.get<SubmissionRespose[]>(`/hackathons/${hackathonId}/submissions`)
+  return response.data
 }

@@ -1,4 +1,5 @@
-export interface CreateHackathonRequest {
+// The same fields appear in both the create and edit forms.
+export interface HackathonDetails {
   title: string
   theme: string
   description?: string
@@ -8,7 +9,16 @@ export interface CreateHackathonRequest {
   registrationDeadline: string
   startDate: string
   endDate: string
+}
+
+export interface CreateHackathonRequest extends HackathonDetails {
   judgeIds?: number[]
+}
+
+export interface HackathonResponse extends HackathonDetails {
+  id: number
+  registrationOpen: boolean
+  resultPublished: boolean
 }
 
 export interface EventView {
@@ -31,19 +41,4 @@ export interface JudgeAssignmentView {
 
 export interface JudgeSelection {
   judgeIds: number[]
-}
-
-export interface HackathonResponse{
-  id:number,
-  title: string
-  theme: string
-  description: string
-  problemStatement: string
-  expectedOutcome: string
-  maxTeamSize: number
-  registrationDeadline: string
-  startDate: string
-  endDate: string
-  registrationOpen:boolean,
-  resultPublished:boolean
 }
