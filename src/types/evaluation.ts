@@ -8,7 +8,8 @@ export interface EvaluationRequest {
 export interface EvaluationResponse extends EvaluationRequest {
   id: number
   submissionId: number
-  judgeId: number
+  totalScore: number
+  evaluatedAt: string
 }
 
 export interface EvaluationProgressResponse {

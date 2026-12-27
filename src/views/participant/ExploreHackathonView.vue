@@ -5,7 +5,7 @@ import type { HackathonResponse } from '@/types/hackathon'
 import type { TeamResponse } from '@/types/team'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-const router=useRouter();
+const router = useRouter()
 const hackathons = ref<HackathonResponse[]>([])
 const search = ref('')
 const status = ref('All')
@@ -50,8 +50,8 @@ watch([search, status, hackathons], () => {
 
 function viewDetails(hackathon: HackathonResponse) {
   router.push({
-    name:'hackathon-details',
-    params:{id:hackathon.id}
+    name: 'hackathon-details',
+    params: { id: hackathon.id },
   })
 }
 
@@ -59,20 +59,29 @@ onMounted(loadHackathons)
 </script>
 
 <template>
-  <div>
-    <h1>Explore Hackathons</h1>
-    <input type="text" v-model="search" placeholder="Search by title or theme" />
-    <select v-model="status" name="status" id="status">
-      <option value="All">All</option>
-      <option value="Open">Open</option>
-      <option value="Closed">Closed</option>
-    </select>
-    <button @click="loadHackathons" :disabled="loading">Refresh</button>
-    <p v-if="loading">Loading...</p>
-    <p v-else-if="errorMessage">{{ errorMessage }}</p>
-    <p v-else-if="!filteredHackathon.length">No Hackathon found</p>
+  <div class="space-y-6">
+    <h1 class="page-title">Explore Hackathons</h1>
+    <div flex flex-col sm:flex-row gap-3>
+      <input
+        class="input flex-1"
+        type="text"
+        v-model="search"
+        placeholder="Search by title or theme"
+      />
+      <select class="input sm:2-48" v-model="status" name="status" id="status">
+        <option value="All">All</option>
+        <option value="Open">Open</option>
+        <option value="Closed">Closed</option>
+      </select>
+      <button class="btn-primary" @click="loadHackathons" :disabled="loading">Refresh</button>
+    </div>
+    <p class="text-center" v-if="loading">Loading...</p>
+    <p class="error" v-else-if="errorMessage">{{ errorMessage }}</p>
+    <p class="text-center text-slate-500 py-10" v-else-if="!filteredHackathon.length">
+      No Hackathon found
+    </p>
     <div v-else>
-      <div>
+      <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <HackathonCard
           @view-details="viewDetails"
           v-for="hackathon in paginatedHackathon"
@@ -80,9 +89,23 @@ onMounted(loadHackathons)
           :hackathon="hackathon"
         />
       </div>
-      <button :disabled="currentPage===1" @click="currentPage--">Previous</button>
-      <span>{{ currentPage }}/{{ totalPages }}</span>
-      <button :disabled="currentPage===totalPages" @click="currentPage++">Next</button>
+      <div v-if="totalPages > 1" class="flex justify-center items-center gap-4 mt-6">
+        <button
+          class="btn-secondary disabled:opacity-50"
+          :disabled="currentPage === 1"
+          @click="currentPage--"
+        >
+          Previous
+        </button>
+        <span class="text-sm text-slate-600">{{ currentPage }}/{{ totalPages }}</span>
+        <button
+          class="btn-secondary disabled:opacity-50"
+          :disabled="currentPage === totalPages"
+          @click="currentPage++"
+        >
+          Next
+        </button>
+      </div>
     </div>
   </div>
 </template>

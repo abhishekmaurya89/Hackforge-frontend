@@ -28,25 +28,34 @@ function viewDetails(hackathon: HackathonResponse) {
 onMounted(loadHackathons)
 </script>
 <template>
-  <div>
-    <h1>My Hackathons</h1>
-    <button type="button" @click="loadHackathons" :disabled="loading">Refresh</button>
-    <p v-if="loading">Loading hackathons...</p>
-    <p v-else-if="errorMessage" role="alert">
+  <div class="space-y-6">
+    <div class="flex justify-between items-center">
+      <h1 class="page-title">My Hackathons</h1>
+      <button
+        type="button"
+        class="btn-secondary disabled:opacity-50"
+        @click="loadHackathons"
+        :disabled="loading"
+      >
+        Refresh
+      </button>
+    </div>
+    <p v-if="loading" class="text-center text-slate-500">Loading hackathons...</p>
+    <p v-else-if="errorMessage" class="error" role="alert">
       {{ errorMessage }}
     </p>
-    <div v-else-if="!hackathons.length">
-      <p>You haven't joined any hackathons yet.</p>
-      <RouterLink :to="{ name: 'participant' }"> Explore Hackathons </RouterLink>
+    <div v-else-if="!hackathons.length" class="card text-center py-10">
+      <p class="text-slate-500 mb-4">You haven't joined any hackathons yet.</p>
+      <RouterLink to="/participant" class="btn-primary inline-block">
+        Explore Hackathons
+      </RouterLink>
     </div>
-    <div v-else>
-      <div v-for="hackathon in hackathons" :key="hackathon.id">
-        <HackathonCard :hackathon="hackathon" @view-details="viewDetails" />
+    <div v-else class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div v-for="hackathon in hackathons" :key="hackathon.id" class="flex flex-col gap-3">
+        <HackathonCard class="flex-1" :hackathon="hackathon" @view-details="viewDetails" />
         <RouterLink
-          :to="{
-            name: 'team-workspace',
-            params: { id: hackathon.id },
-          }"
+          :to="`/participant/hackathons/${hackathon.id}/workspace`"
+          class="btn-secondary text-center"
         >
           Open Team Workspace
         </RouterLink>

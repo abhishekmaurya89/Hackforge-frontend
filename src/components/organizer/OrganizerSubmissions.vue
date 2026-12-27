@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { getSubmission } from '@/services/submissionService'
+import { getAllHackathonSubmissions } from '@/services/hackathonService'
 import { getEvaluationProgress } from '@/services/evaluationService'
 import type { SubmissionRespose } from '@/types/submssion'
 import type { EvaluationProgressResponse } from '@/types/evaluation'
@@ -14,8 +14,12 @@ async function loadSubmissions() {
   errorMessage.value = ''
   progress.value = []
   try {
-    submissions.value = [await getSubmission(props.hackathonId)]
-    progress.value = await getEvaluationProgress(props.hackathonId)
+    const [projects, reviews] = await Promise.all([
+      getAllHackathonSubmissions(props.hackathonId),
+      getEvaluationProgress(props.hackathonId),
+    ])
+    submissions.value = projects
+    progress.value = reviews
   } catch {
     errorMessage.value = 'Failed to load submission'
   } finally {
@@ -43,10 +47,10 @@ onMounted(loadSubmissions)
       <p v-if="errorMessage">{{ errorMessage }}</p>
       <p v-if="!errorMessage && !submissions.length">No submissions yet.</p>
       <article v-for="submission in submissions" :key="submission.id">
-        <h3>{{ submission.teamName }}</h3>
+        <h3>{{ submission.team }}</h3>
         <p>{{ submission.description }}</p>
         <p>Tech Stack: {{ submission.techStack }}</p>
-        <p v-if="submission.gitHubUrl">GitHub: {{ submission.gitHubUrl }}</p>
+        <p v-if="submission.githubUrl">GitHub: {{ submission.githubUrl }}</p>
         <p v-if="submission.demoUrl">Demo: {{ submission.demoUrl }}</p>
         <p>Evaluation: {{ getReviewStatus(submission.teamId) }}</p>
         <hr />

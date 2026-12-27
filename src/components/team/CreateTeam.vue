@@ -30,17 +30,22 @@ async function handleCreateTeam() {
 }
 </script>
 <template>
-  <div>
-    <h3>Create Team</h3>
-    <form @submit.prevent="handleCreateTeam">
-      <div>
-        <label for="teamName">Team Name</label>
-        <input type="text" v-model.trim="teamName" minlength="3" maxlength="50" placeholder="Enter team name" required />
-      </div>
-      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
-      <button type="submit" :disabled="loading">
-        {{ loading ? 'Creating...' : 'Create Team' }}
-      </button>
-    </form>
-  </div>
+  <form class="space-y-4" @submit.prevent="handleCreateTeam">
+    <div>
+      <label for="teamName" class="label">Team Name</label>
+      <input
+        class="input"
+        v-model.trim="teamName"
+        type="text"
+        placeholder="Enter your team name"
+        required
+      />
+    </div>
+    <p v-if="errorMessage" class="error">
+      {{ errorMessage }}
+    </p>
+    <button type="submit" class="btn-primary w-full" :disabled="loading">
+      {{ loading ? 'Creating...' : 'Create Team' }}
+    </button>
+  </form>
 </template>

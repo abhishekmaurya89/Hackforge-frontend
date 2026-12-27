@@ -22,4 +22,10 @@
   .error {
     @apply text-sm text-red-600;
   }
+  .container-max {
+    @apply max-w-6xl mx-auto px-4;
+  }
+  .nav-link {
+    @apply text-sm font-medium text-slate-600 hover:text-indigo-600;
+  }
 }

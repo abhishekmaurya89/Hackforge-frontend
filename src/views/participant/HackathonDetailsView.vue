@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CreateTeam from '@/components/team/CreateTeam.vue'
+import Leaderboard from '@/components/common/Leaderboard.vue'
 import JoinTeam from '@/components/team/JoinTeam.vue'
 import { getHackathonsById } from '@/services/hackathonService'
 import { getMyeam } from '@/services/teamService'
@@ -61,79 +62,137 @@ watch(() => route.params.id, loadDetails, {
 })
 </script>
 <template>
-  <div>
-    <RouterLink to="/">Back</RouterLink>
-    <p v-if="loading">Loading Hackathon...</p>
-    <p v-else-if="errorMessage" role="alert">{{ errorMessage }}</p>
-    <div v-else-if="hackathon">
-      <h1>{{ hackathon.title }}</h1>
-      <p>{{ hackathon.theme }}</p>
-      <p>{{ hackathon.registrationOpen ? 'Registration Open' : 'Registration Closed' }}</p>
-      <section>
-        <h2>About Hackathon</h2>
-        <p>{{ hackathon.description }}</p>
-      </section>
-      <section>
-        <h2>Problem Statement</h2>
-        <p>{{ hackathon.problemStatement }}</p>
-      </section>
-      <section>
-        <h2>Expected Outcome</h2>
-        <p>{{ hackathon.expectedOutcome }}</p>
-      </section>
-      <section>
-        <h2>Event Details</h2>
-        <p>Maximum team size: {{ hackathon.maxTeamSize }}</p>
-        <p>Registration deadline: {{ formatDate(hackathon.registrationDeadline) }}</p>
-        <p>Start Date: {{ formatDate(hackathon.startDate) }}</p>
-        <p>End Date: {{ formatDate(hackathon.endDate) }}</p>
-        <hr />
-        <section v-if="myTeam">
-          <h2>My Team</h2>
-          <h3>{{ myTeam.name }}</h3>
-          <p>{{ myTeam.members.length }}/{{ hackathon.maxTeamSize }}</p>
-          <p v-if="myTeam.inviteCode">invite Code: {{ myTeam.inviteCode }}</p>
-          <ul>
-            <li v-for="member in myTeam.members" :key="member.id">
-              {{ member.name }}
-              <span v-if="member.id === myTeam.leaderId"> (Leader) </span>
-            </li>
-          </ul>
-          <RouterLink
-            :to="{
-              name: 'team-workspace',
-              params: { id: hackathon.id },
-            }"
-          >
-            Open Team Workspace
-          </RouterLink>
-        </section>
-        <section v-else-if="hackathon.registrationOpen">
-          <h2>Participate in Hackathon</h2>
+  <div class="space-y-6">
+    <RouterLink to="/participant" class="text-sm text-indigo-600 hover:underline"
+      >Back to Hackathons
+    </RouterLink>
 
-          <div v-if="!teamAction">
-            <button type="button" @click="teamAction = 'create'">Create Team</button>
+    <p v-if="loading" class="text-slate-500">Loading hackathon...</p>
 
-            <button type="button" @click="teamAction = 'join'">Join Team</button>
-          </div>
+    <p v-else-if="errorMessage" class="error" role="alert">
+      {{ errorMessage }}
+    </p>
+    <div v-else-if="hackathon" class="space-y-6">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h1 class="page-title">{{ hackathon.title }}</h1>
 
-          <CreateTeam
-            v-if="teamAction === 'create'"
-            :hackathon-id="hackathon.id"
-            @created="hadleTeamSuccess"
-          />
-
-          <JoinTeam
-            v-if="teamAction === 'join'"
-            :hackathon-id="hackathon.id"
-            @joined="hadleTeamSuccess"
-          />
-
-          <button v-if="teamAction" type="button" @click="teamAction = null">Cancel</button>
-        </section>
-
-        <p v-else>Registration is closed</p>
-      </section>
+          <p class="text-indigo-600 mt-1">
+            {{ hackathon.theme }}
+          </p>
+        </div>
+        <span
+          class="text-sm font-medium px-3 py-1 rounded-full"
+          :class="
+            hackathon.registrationOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+          "
+        >
+          {{ hackathon.registrationOpen ? 'Registration Open' : 'Registration Closed' }}
+        </span>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-6 items-start">
+        <div class="card lg:col-span-2 space-y-6">
+          <section>
+            <h2 class="section-title">About Hackathon</h2>
+            <p class="text-slate-600">
+              {{ hackathon.description }}
+            </p>
+          </section>
+          <section>
+            <h2 class="section-title">Problem Statement</h2>
+            <p class="text-slate-600">
+              {{ hackathon.problemStatement }}
+            </p>
+          </section>
+          <section>
+            <h2 class="section-title">Expected Outcome</h2>
+            <p class="text-slate-600">
+              {{ hackathon.expectedOutcome }}
+            </p>
+          </section>
+        </div>
+        <div class="space-y-6">
+          <!-- Event Details -->
+          <section class="card space-y-3 text-sm">
+            <h2 class="section-title">Event Details</h2>
+            <div>
+              <p class="text-slate-500">Maximum Team Size</p>
+              <p class="font-medium">{{ hackathon.maxTeamSize }} Members</p>
+            </div>
+            <div>
+              <p class="text-slate-500">Registration Deadline</p>
+              <p class="font-medium">
+                {{ formatDate(hackathon.registrationDeadline) }}
+              </p>
+            </div>
+            <div>
+              <p class="text-slate-500">Start Date</p>
+              <p class="font-medium">
+                {{ formatDate(hackathon.startDate) }}
+              </p>
+            </div>
+            <div>
+              <p class="text-slate-500">End Date</p>
+              <p class="font-medium">
+                {{ formatDate(hackathon.endDate) }}
+              </p>
+            </div>
+          </section>
+          <section v-if="myTeam" class="card space-y-3">
+            <h2 class="section-title">My Team</h2>
+            <h3 class="font-semibold text-indigo-600">
+              {{ myTeam.name }}
+            </h3>
+            <p class="text-sm text-slate-500">
+              Members: {{ myTeam.members.length }} / {{ hackathon.maxTeamSize }}
+            </p>
+            <p v-if="myTeam.inviteCode" class="text-sm">
+              Invite Code:
+              <span class="font-semibold">
+                {{ myTeam.inviteCode }}
+              </span>
+            </p>
+            <ul class="space-y-2 text-sm">
+              <li v-for="member in myTeam.members" :key="member.id">
+                {{ member.name }}
+                <span v-if="member.id === myTeam.leaderId" class="text-xs text-indigo-600">
+                  (Leader)
+                </span>
+              </li>
+            </ul>
+            <RouterLink
+              :to="`/participant/hackathons/${hackathon.id}/workspace`"
+              class="btn-primary block text-center"
+            >
+              Open Team Workspace
+            </RouterLink>
+          </section>
+          <section v-else-if="hackathon.registrationOpen" class="card space-y-4">
+            <h2 class="section-title">Participate in Hackathon</h2>
+            <div v-if="!teamAction" class="space-y-3">
+              <button class="btn-primary w-full" @click="teamAction = 'create'">Create Team</button>
+              <button class="btn-secondary w-full" @click="teamAction = 'join'">Join Team</button>
+            </div>
+            <CreateTeam
+              v-if="teamAction === 'create'"
+              :hackathon-id="hackathon.id"
+              @created="hadleTeamSuccess"
+            />
+            <JoinTeam
+              v-if="teamAction === 'join'"
+              :hackathon-id="hackathon.id"
+              @joined="hadleTeamSuccess"
+            />
+            <button v-if="teamAction" class="btn-secondary w-full" @click="teamAction = null">
+              Cancel
+            </button>
+          </section>
+          <p v-else class="card text-sm text-slate-500">Registration is closed.</p>
+        </div>
+      </div>
+      <div v-if="hackathon.resultPublished" class="card">
+        <Leaderboard :hackathon-id="hackathon.id" />
+      </div>
     </div>
   </div>
 </template>

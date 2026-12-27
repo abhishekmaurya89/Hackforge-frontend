@@ -54,44 +54,106 @@ watch(() => route.params.id, loadWorkspace, {
 })
 </script>
 <template>
-  <div>
-    <RouterLink to="/participant/my-hackathons"> Back to My Hackathons </RouterLink>
-    <p v-if="loading">Loading workspace...</p>
-    <p v-else-if="errorMessage">{{ errorMessage }}</p>
-    <div v-else-if="team && hackathon">
-      <h1>{{ team.name }}</h1>
-      <h2>{{ hackathon.title }}</h2>
-      <nav>
-        <button :disabled="activeTab === 'overview'" @click="activeTab = 'overview'">
+  <div class="space-y-6">
+    <RouterLink to="/participant/my-hackathons" class="text-sm text-indigo-600 hover:underline"
+      >Back to My Hackathons
+    </RouterLink>
+    <p v-if="loading" class="text-slate-500">Loading workspace...</p>
+    <p v-else-if="errorMessage" class="error">
+      {{ errorMessage }}
+    </p>
+    <div v-else-if="team && hackathon" class="space-y-6">
+      <div>
+        <h1 class="page-title">{{ team.name }}</h1>
+        <p class="text-slate-500 mt-1">
+          {{ hackathon.title }}
+        </p>
+      </div>
+      <nav class="flex flex-wrap border-b border-slate-200">
+        <button
+          class="tab-btn"
+          :disabled="activeTab === 'overview'"
+          @click="activeTab = 'overview'"
+        >
           Overview
         </button>
-        <button :disabled="activeTab === 'members'" @click="activeTab = 'members'">Members</button>
-        <button :disabled="activeTab === 'tasks'" @click="activeTab = 'tasks'">Tasks</button>
-        <button :disabled="activeTab === 'discussion'" @click="activeTab = 'discussion'">
+        <button class="tab-btn" :disabled="activeTab === 'members'" @click="activeTab = 'members'">
+          Members
+        </button>
+        <button class="tab-btn" :disabled="activeTab === 'tasks'" @click="activeTab = 'tasks'">
+          Tasks
+        </button>
+        <button
+          class="tab-btn"
+          :disabled="activeTab === 'discussion'"
+          @click="activeTab = 'discussion'"
+        >
           Discussion
         </button>
-        <button :disabled="activeTab === 'mentions'" @click="activeTab = 'mentions'">
+        <button
+          class="tab-btn"
+          :disabled="activeTab === 'mentions'"
+          @click="activeTab = 'mentions'"
+        >
           My Mentions
         </button>
-        <button :disabled="activeTab === 'submission'" @click="activeTab = 'submission'">
+        <button
+          class="tab-btn"
+          :disabled="activeTab === 'submission'"
+          @click="activeTab = 'submission'"
+        >
           Submission
         </button>
       </nav>
-      <hr />
-      <section v-if="activeTab === 'overview'">
-        <h3>Team Overview</h3>
-        <p>
-          Team Members:
-          {{ team.members.length }} / {{ hackathon.maxTeamSize }}
-        </p>
-        <p v-if="team.inviteCode">Invite Code: {{ team.inviteCode }}</p>
-        <h3>Problem Statement</h3>
-        <p>{{ hackathon.problemStatement }}</p>
-        <h3>Expected Outcome</h3>
-        <p>{{ hackathon.expectedOutcome }}</p>
-        <h3>Important Dates</h3>
-        <p>Start Date: {{ formatDate(hackathon.startDate) }}</p>
-        <p>Submission Deadline: {{ formatDate(hackathon.endDate) }}</p>
+      <section v-if="activeTab === 'overview'" class="grid lg:grid-cols-3 gap-6 items-start">
+        <div class="card lg:col-span-2 space-y-6">
+          <div>
+            <h3 class="section-title">Problem Statement</h3>
+
+            <p class="text-slate-600">
+              {{ hackathon.problemStatement }}
+            </p>
+          </div>
+
+          <div>
+            <h3 class="section-title">Expected Outcome</h3>
+            <p class="text-slate-600">
+              {{ hackathon.expectedOutcome }}
+            </p>
+          </div>
+        </div>
+        <div class="space-y-6">
+          <div class="card space-y-3">
+            <h3 class="section-title">Team Overview</h3>
+            <p class="text-sm">
+              Team Members:
+              <span class="font-semibold">
+                {{ team.members.length }} / {{ hackathon.maxTeamSize }}
+              </span>
+            </p>
+            <p v-if="team.inviteCode" class="text-sm">
+              Invite Code:
+              <span class="font-semibold text-indigo-600">
+                {{ team.inviteCode }}
+              </span>
+            </p>
+          </div>
+          <div class="card space-y-3 text-sm">
+            <h3 class="section-title">Important Dates</h3>
+            <div>
+              <p class="text-slate-500">Start Date</p>
+              <p class="font-medium">
+                {{ formatDate(hackathon.startDate) }}
+              </p>
+            </div>
+            <div>
+              <p class="text-slate-500">Submission Deadline</p>
+              <p class="font-medium text-red-600">
+                {{ formatDate(hackathon.endDate) }}
+              </p>
+            </div>
+          </div>
+        </div>
       </section>
       <TeamMembers v-else-if="activeTab === 'members'" :team="team" />
       <TeamTask

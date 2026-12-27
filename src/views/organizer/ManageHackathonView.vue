@@ -3,6 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { isAxiosError } from 'axios'
 import JudgeAssignment from '@/components/organizer/JudgeAssignment.vue'
+import RegisteredTeams from './RegisteredTeams.vue'
+import OrganizerSubmissions from '@/components/organizer/OrganizerSubmissions.vue'
+import Leaderboard from '@/components/common/Leaderboard.vue'
 import { getAssignedJudges, updateJudges } from '@/services/hackathonService'
 import type { JudgeAssignmentView, JudgeOption } from '@/types/hackathon'
 
@@ -98,6 +101,15 @@ onMounted(loadHackathon)
         >
           {{ saving ? 'Saving…' : 'Save Changes' }}
         </button>
+      </div>
+      <RegisteredTeams :hackathon-id="hackathon.id" />
+      <div :key="hackathon.assignedJudges.map(judge => judge.id).join(',')">
+        <OrganizerSubmissions :hackathon-id="hackathon.id" />
+        <Leaderboard
+          :hackathon-id="hackathon.id"
+          :preview="!hackathon.resultPublished"
+          @published="loadHackathon"
+        />
       </div>
     </template>
     <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
