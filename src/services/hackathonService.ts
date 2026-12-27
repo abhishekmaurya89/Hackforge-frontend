@@ -54,8 +54,9 @@ export async function getJoinedHackathons() {
 }
 
 export async function getAssignedHackathons() {
-  const response=await api.get<HackathonResponse>('judges/me/hackathons')
-  return response.data;
+  const [assigned, events] = await Promise.all([getMyHackathons(), getAllHackathons()])
+  const ids = new Set(assigned.map(event => event.id))
+  return events.filter(event => ids.has(event.id))
 }
 
 export async function getAllHackathonSubmissions(hackathonId:number) {

@@ -10,7 +10,7 @@ const loading = ref(true)
 const errorMessage = ref('')
 async function loadHackathons() {
   try {
-    hackathons.value = [await getAssignedHackathons()]
+    hackathons.value = await getAssignedHackathons()
   } catch {
     errorMessage.value = 'Failed to load'
   } finally {

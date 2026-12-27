@@ -7,11 +7,15 @@ import { getMyeam } from '@/services/teamService'
 import type { HackathonResponse } from '@/types/hackathon'
 import type { TeamResponse } from '@/types/team'
 import { isAxiosError } from 'axios'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useEventClock } from '@/composables/useEventClock'
 import { RouterLink, useRoute } from 'vue-router'
 
 const route = useRoute()
 const hackathon = ref<HackathonResponse | null>(null)
+const now = useEventClock()
+const registrationOpen = computed(() => hackathon.value?.registrationOpen &&
+  now.value < Date.parse(hackathon.value.registrationDeadline))
 const myTeam = ref<TeamResponse | null>(null)
 const loading = ref(false)
 const errorMessage = ref('')
@@ -84,10 +88,10 @@ watch(() => route.params.id, loadDetails, {
         <span
           class="text-sm font-medium px-3 py-1 rounded-full"
           :class="
-            hackathon.registrationOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+            registrationOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
           "
         >
-          {{ hackathon.registrationOpen ? 'Registration Open' : 'Registration Closed' }}
+          {{ registrationOpen ? 'Registration Open' : 'Registration Closed' }}
         </span>
       </div>
       <div class="grid lg:grid-cols-3 gap-6 items-start">
@@ -167,7 +171,7 @@ watch(() => route.params.id, loadDetails, {
               Open Team Workspace
             </RouterLink>
           </section>
-          <section v-else-if="hackathon.registrationOpen" class="card space-y-4">
+          <section v-else-if="registrationOpen" class="card space-y-4">
             <h2 class="section-title">Participate in Hackathon</h2>
             <div v-if="!teamAction" class="space-y-3">
               <button class="btn-primary w-full" @click="teamAction = 'create'">Create Team</button>
@@ -190,9 +194,7 @@ watch(() => route.params.id, loadDetails, {
           <p v-else class="card text-sm text-slate-500">Registration is closed.</p>
         </div>
       </div>
-      <div v-if="hackathon.resultPublished" class="card">
-        <Leaderboard :hackathon-id="hackathon.id" />
-      </div>
+      <Leaderboard v-if="hackathon.resultPublished" :hackathon-id="hackathon.id" />
     </div>
   </div>
 </template>

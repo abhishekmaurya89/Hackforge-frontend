@@ -98,7 +98,10 @@ watch(() => [props.hackathonId, props.preview], loadLeaderboard, { immediate: tr
       v-if="preview && leaderboard.length"
       class="flex justify-end border-t border-slate-200 pt-4"
     >
-      <button class="btn-primary" :disabled="publishing || loading" @click="handlePublish">
+      <p v-if="leaderboard.some(team => team.rank === null)" class="text-sm text-slate-600">
+        All assigned judges must score every submission before publication.
+      </p>
+      <button v-else class="btn-primary" :disabled="publishing || loading" @click="handlePublish">
         {{ publishing ? 'Publishing...' : 'Publish Results' }}
       </button>
     </div>

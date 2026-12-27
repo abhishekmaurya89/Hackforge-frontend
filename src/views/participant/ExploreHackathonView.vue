@@ -2,7 +2,7 @@
 import HackathonCard from '@/components/common/HackathonCard.vue'
 import { getAllHackathons } from '@/services/hackathonService'
 import type { HackathonResponse } from '@/types/hackathon'
-import type { TeamResponse } from '@/types/team'
+import { useEventClock } from '@/composables/useEventClock'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 const router = useRouter()
@@ -12,6 +12,7 @@ const status = ref('All')
 const loading = ref(false)
 const errorMessage = ref('')
 const currentPage = ref(1)
+const now = useEventClock()
 const pageSize = 5
 async function loadHackathons() {
   loading.value = true
@@ -30,7 +31,8 @@ const filteredHackathon = computed(() => {
     const matchesSearch =
       hackathon.title.toLowerCase().includes(keyword) ||
       hackathon.theme.toLowerCase().includes(keyword)
-    const registrationStatus = hackathon.registrationOpen ? 'Open' : 'Closed'
+    const registrationStatus = hackathon.registrationOpen && now.value < Date.parse(hackathon.registrationDeadline)
+      ? 'Open' : 'Closed'
     const matchesStatus = status.value === 'All' || status.value === registrationStatus
     return matchesSearch && matchesStatus
   })
@@ -38,6 +40,9 @@ const filteredHackathon = computed(() => {
 
 const totalPages = computed(() => {
   return Math.ceil(filteredHackathon.value.length / pageSize)
+})
+watch(totalPages, pages => {
+  currentPage.value = Math.max(1, Math.min(currentPage.value, pages))
 })
 const paginatedHackathon = computed(() => {
   const start = (currentPage.value - 1) * pageSize
@@ -61,14 +66,14 @@ onMounted(loadHackathons)
 <template>
   <div class="space-y-6">
     <h1 class="page-title">Explore Hackathons</h1>
-    <div flex flex-col sm:flex-row gap-3>
+    <div class="flex flex-col sm:flex-row gap-3">
       <input
-        class="input flex-1"
+        class="input sm:flex-1" aria-label="Search hackathons"
         type="text"
         v-model="search"
         placeholder="Search by title or theme"
       />
-      <select class="input sm:2-48" v-model="status" name="status" id="status">
+      <select class="input sm:w-48" aria-label="Registration status" v-model="status" name="status" id="status">
         <option value="All">All</option>
         <option value="Open">Open</option>
         <option value="Closed">Closed</option>

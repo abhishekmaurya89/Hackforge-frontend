@@ -1,24 +1,29 @@
 <script setup lang="ts">
-import { createSubmission, getSubmission, updateSubmission } from '@/services/submissionService'
+import { getSubmission, saveSubmission } from '@/services/submissionService'
+import { useEventClock } from '@/composables/useEventClock'
+import { isAxiosError } from 'axios'
 import type { HackathonResponse } from '@/types/hackathon'
-import type { SubmissionRespose } from '@/types/submssion'
+import type { SubmissionRequest, SubmissionResponse } from '@/types/submssion'
 import { onMounted, ref } from 'vue'
 const props = defineProps<{ teamId: number; hackathon: HackathonResponse }>()
-const submission = ref<SubmissionRespose | null>(null)
-const form = ref<SubmissionRespose | null>(null)
+const submission = ref<SubmissionResponse | null>(null)
+const form = ref<SubmissionRequest | null>(null)
 const loading = ref(true)
 const saving = ref(false)
 const loadError = ref('')
 const errorMessage = ref('')
-function canSubmit() {
-  const now = Date.now()
-  return now >= Date.parse(props.hackathon.endDate)
+const now = useEventClock()
+function canSubmit(time: number) {
+  return !props.hackathon.resultPublished &&
+    time >= Date.parse(props.hackathon.startDate) && time < Date.parse(props.hackathon.endDate)
 }
 async function loadSubmission() {
   try {
     submission.value = await getSubmission(props.teamId)
-  } catch {
-    loadError.value = 'Failed to load Submission'
+  } catch (error) {
+    if (!isAxiosError(error) || error.response?.status !== 404) {
+      loadError.value = 'Failed to load submission'
+    }
   } finally {
     loading.value = false
   }
@@ -28,29 +33,21 @@ function openForm() {
   form.value = {
     description: submission.value?.description ?? '',
     techStack: submission.value?.techStack ?? '',
-    gitHubUrl: submission.value?.gitHubUrl ?? '',
+    githubUrl: submission.value?.githubUrl ?? '',
     demoUrl: submission.value?.demoUrl ?? '',
   }
 }
 
-async function saveSubmission() {
+async function handleSubmit() {
   if (!form.value || saving.value) return
-  if (!canSubmit) {
-    errorMessage.value = 'Submission is closed'
+  if (!canSubmit(Date.now())) {
+    errorMessage.value = 'The submission window is closed.'
+    return
   }
   saving.value = true
   errorMessage.value = ''
   try {
-    const request = {
-      ...form.value,
-      gitHubUrl: form.value.gitHubUrl || null,
-      demoUrl: form.value.demoUrl || null,
-    }
-    if (submission.value) {
-      submission.value = await updateSubmission(submission.value.id, request)
-    } else {
-      submission.value = await createSubmission(props.teamId, request)
-    }
+    submission.value = await saveSubmission(props.teamId, form.value)
     form.value = null
   } catch {
     errorMessage.value = 'Failed to save'
@@ -62,7 +59,7 @@ onMounted(loadSubmission)
 </script>
 <template>
   <div class="card space-y-5">
-    <div class="flex justify-between items-center">
+    <div class="flex flex-wrap justify-between items-center gap-3">
       <h3 class="text-lg font-semibold">Project Submission</h3>
       <span v-if="submission && !form" class="badge badge-green"> Submitted </span>
     </div>
@@ -70,11 +67,13 @@ onMounted(loadSubmission)
     <p v-else-if="loadError" class="error">
       {{ loadError }}
     </p>
-    <form v-else-if="form" class="space-y-4" @submit.prevent="saveSubmission">
+    <form v-else-if="form" class="space-y-4" @submit.prevent="handleSubmit">
       <div>
         <label for="description" class="label"> Project Description </label>
         <textarea
           class="input"
+          id="description"
+          maxlength="2000"
           v-model.trim="form.description"
           placeholder="Describe your project and its features"
           rows="5"
@@ -85,6 +84,8 @@ onMounted(loadSubmission)
         <label for="techStack" class="label">Tech Stack</label>
         <input
           class="input"
+          id="techStack"
+          maxlength="255"
           v-model.trim="form.techStack"
           placeholder="Spring Boot, Vue, MySQL"
           required
@@ -95,8 +96,11 @@ onMounted(loadSubmission)
           <label for="githubUrl" class="label">GitHub URL</label>
           <input
             class="input"
-            v-model.trim="form.gitHubUrl"
+            id="githubUrl"
+            maxlength="255"
+            v-model.trim="form.githubUrl"
             type="url"
+            required
             placeholder="https://github.com/username/project"
           />
         </div>
@@ -104,8 +108,11 @@ onMounted(loadSubmission)
           <label for="demoUrl" class="label">Demo URL</label>
           <input
             class="input"
+            id="demoUrl"
+            maxlength="255"
             v-model.trim="form.demoUrl"
             type="url"
+            required
             placeholder="https://example.com"
           />
         </div>
@@ -113,11 +120,12 @@ onMounted(loadSubmission)
       <p v-if="errorMessage" class="error">
         {{ errorMessage }}
       </p>
-      <div class="flex justify-end gap-3">
+      <p v-if="!canSubmit(now)" class="error">The submission window is closed.</p>
+      <div class="flex flex-wrap justify-end gap-3">
         <button type="button" class="btn-secondary" :disabled="saving" @click="form = null">
           Cancel
         </button>
-        <button type="submit" class="btn-primary" :disabled="saving">
+        <button type="submit" class="btn-primary" :disabled="saving || !canSubmit(now)">
           {{ saving ? 'Saving...' : 'Save Submission' }}
         </button>
       </div>
@@ -134,10 +142,10 @@ onMounted(loadSubmission)
             {{ submission.techStack }}
           </p>
         </div>
-        <div v-if="submission.gitHubUrl">
+        <div v-if="submission.githubUrl">
           <h4 class="font-semibold mb-1">GitHub URL</h4>
           <p class="text-indigo-600 break-all">
-            {{ submission.gitHubUrl }}
+            {{ submission.githubUrl }}
           </p>
         </div>
         <div v-if="submission.demoUrl">
@@ -148,14 +156,17 @@ onMounted(loadSubmission)
         </div>
         <p class="text-sm text-slate-500 border-t border-slate-200 pt-4">
           Submitted At:
-          {{ new Date(submission.submitteAt).toLocaleString() }}
+          {{ new Date(submission.submittedAt).toLocaleString() }}
         </p>
       </div>
       <p v-else class="text-slate-500">No project submitted yet.</p>
-      <button v-if="canSubmit()" class="btn-primary" @click="openForm">
+      <button v-if="canSubmit(now)" class="btn-primary" @click="openForm">
         {{ submission ? 'Edit Submission' : 'Submit Project' }}
       </button>
-      <p v-else class="text-sm text-red-600">Submissions are closed.</p>
+      <p v-else-if="now < Date.parse(hackathon.startDate)" class="text-sm text-slate-600">
+        Submissions open {{ new Date(hackathon.startDate).toLocaleString() }}.
+      </p>
+      <p v-else class="text-sm text-slate-600">Submissions are closed.</p>
     </div>
   </div>
 </template>

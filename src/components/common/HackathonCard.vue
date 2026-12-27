@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import type { HackathonResponse } from '@/types/hackathon'
+import { computed } from 'vue'
+import { useEventClock } from '@/composables/useEventClock'
 
 const props = defineProps<{ hackathon: HackathonResponse }>()
+const now = useEventClock()
+const registrationOpen = computed(() => props.hackathon.registrationOpen &&
+  now.value < Date.parse(props.hackathon.registrationDeadline))
 const emit = defineEmits<{ viewDetails: [hackathon: HackathonResponse] }>()
 function formatDate(date: string) {
   return new Date(date).toLocaleString()
@@ -13,10 +18,10 @@ function formatDate(date: string) {
     <span
       class="self-start text-xs font-medium px-3 py-1 rounded-full"
       :class="
-        hackathon.registrationOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+        registrationOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
       "
     >
-      {{ hackathon.registrationOpen ? 'Registration Open' : 'Registration Closed' }}
+      {{ registrationOpen ? 'Registration Open' : 'Registration Closed' }}
     </span>
     <div>
       <h2 class="text-xl font-bold">{{ hackathon.title }}</h2>

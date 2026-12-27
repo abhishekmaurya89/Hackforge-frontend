@@ -5,20 +5,20 @@
     <form class="mt-6 space-y-4" @submit.prevent="handleLogin">
       <div>
         <label class="label" for="email">Email</label>
-        <input class="input" type="text" placeholder="Enter your email" v-model.trim="form.email" />
+        <input class="input" type="email" placeholder="Enter your email" v-model.trim="form.email" required />
       </div>
       <div>
         <label class="label" for="password">Password</label>
         <input
           class="input"
           type="password"
-          placeholder="Enter your pasword"
+          placeholder="Enter your password"
           v-model="form.password"
         />
       </div>
-      <p class="error" v-if="errorMessage">{{ errorMessage }}</p>
-      <button class="btn-primary w-full" type="submit" :loading="loading" :disabled="loading">
-        Login
+      <p class="error" v-if="errorMessage" role="alert">{{ errorMessage }}</p>
+      <button class="btn-primary w-full" type="submit" :disabled="loading">
+        {{ loading ? 'Signing in...' : 'Login' }}
       </button>
     </form>
     <p class="text-sm text-center text-slate-500">
@@ -36,7 +36,7 @@ import { useAuthStore } from '@/stores/authStore'
 import type { LoginRequest } from '@/types/auth'
 import axios from 'axios'
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 const authStore = useAuthStore()
 const router = useRouter()
 const form = reactive<LoginRequest>({
@@ -45,7 +45,7 @@ const form = reactive<LoginRequest>({
 })
 
 const loading = ref(false)
-const errorMessage = ref('')
+const errorMessage = ref(useRoute().query.expired ? 'Your session expired. Please sign in again.' : '')
 async function handleLogin() {
   if (loading.value) return
   loading.value = true

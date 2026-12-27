@@ -37,7 +37,7 @@ async function handleRegister() {
   loading.value = true
   try {
     await authStore.register(form)
-    await router.replace({ name: 'login' })
+    await router.replace({ name: authStore.role?.toLowerCase() ?? 'login' })
   } catch (error: unknown) {
     if (axios.isAxiosError(error) && error.response?.status === 409) {
       errorMessage.value = 'An account with this email already exists'
@@ -65,6 +65,7 @@ async function handleRegister() {
           type="text"
           placeholder="Enter your name"
           autocomplete="name"
+          maxlength="100"
           required
         />
       </div>
@@ -113,7 +114,7 @@ async function handleRegister() {
         </select>
       </div>
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
-      <button class="btn-primary" type="submit" :disabled="loading">
+      <button class="btn-primary w-full" type="submit" :disabled="loading">
         {{ loading ? 'Creating account...' : 'Register' }}
       </button>
     </form>

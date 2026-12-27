@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { createEvaluation, getMyEvaluation, updateEvaluation } from '@/services/evaluationService'
+import { getMyEvaluation, saveEvaluation } from '@/services/evaluationService'
+import { isAxiosError } from 'axios'
 import type { EvaluationRequest } from '@/types/evaluation'
 import { computed, onMounted, reactive, ref } from 'vue'
 
 const props = defineProps<{ submissionId: number }>()
+const emit = defineEmits<{ locked: [] }>()
 const evaluationId = ref<number | null>(null)
 const loading = ref(true)
 const saving = ref(false)
@@ -17,7 +19,7 @@ const form = reactive<EvaluationRequest>({
 })
 
 const totalScore = computed(() => {
-  return form.designScore + form.impactScore + form.implementationScore
+  return Number(form.designScore) + Number(form.impactScore) + Number(form.implementationScore)
 })
 
 async function loadEvaluation() {
@@ -30,26 +32,26 @@ async function loadEvaluation() {
       form.impactScore = evaluation.impactScore
       form.feedback = evaluation.feedback
     }
-  } catch {
-    loadError.value = 'Failed to load'
+  } catch (error) {
+    if (!isAxiosError(error) || error.response?.status !== 404) {
+      loadError.value = 'Failed to load evaluation'
+    }
   } finally {
     loading.value = false
   }
 }
 
-async function saveEvaluatio() {
+async function handleSubmit() {
+  if (saving.value) return
   saving.value = true
   message.value = ''
   try {
-    if (evaluationId.value) {
-      await updateEvaluation(evaluationId.value, form)
-    } else {
-      const evaluation = await createEvaluation(props.submissionId, form)
-      evaluationId.value = evaluation.id
-    }
+    const evaluation = await saveEvaluation(props.submissionId, form)
+    evaluationId.value = evaluation.id
     message.value = 'Evaluation saved successfully'
-  } catch {
-    message.value = 'Failed to save'
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 403) emit('locked')
+    message.value = 'Failed to save evaluation'
   } finally {
     saving.value = false
   }
@@ -63,7 +65,7 @@ onMounted(loadEvaluation)
     <p v-else-if="loadError" class="error">
       {{ loadError }}
     </p>
-    <form v-else class="space-y-4" @submit.prevent="saveEvaluatio">
+    <form v-else class="space-y-4" @submit.prevent="handleSubmit">
       <div class="grid sm:grid-cols-3 gap-4">
         <div>
           <label for="implementation" class="label"> Implementation (0–10) </label>
@@ -103,7 +105,7 @@ onMounted(loadEvaluation)
           />
         </div>
       </div>
-      <div class="flex justify-between items-center bg-indigo-50 rounded-lg p-4">
+      <div class="flex flex-wrap gap-1 justify-between items-center bg-indigo-50 rounded-lg p-4">
         <span class="font-medium text-indigo-700"> Total Score </span>
         <span class="text-xl font-bold text-indigo-700"> {{ totalScore }} / 30 </span>
       </div>
@@ -113,6 +115,7 @@ onMounted(loadEvaluation)
           id="feedback"
           class="input bg-white"
           v-model.trim="form.feedback"
+          maxlength="2000"
           placeholder="Share your feedback about the project"
           rows="4"
         ></textarea>

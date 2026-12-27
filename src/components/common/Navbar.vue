@@ -19,7 +19,7 @@ function handleLogout() {
       </h2>
 
       <nav
-        class="order-last flex w-full items-center gap-5 text-sm font-medium text-slate-600 lg:w-auto"
+        class="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-slate-600 lg:w-auto"
       >
         <template v-if="authStore.role === 'PARTICIPANT'">
           <RouterLink
@@ -67,7 +67,7 @@ function handleLogout() {
         </template>
       </nav>
 
-      <div class="ml-auto flex min-w-0 items-center gap-4 text-sm">
+      <div class="ml-auto flex min-w-0 max-w-full items-center gap-4 text-sm">
         <span class="truncate">
           {{ authStore.user?.name }}
         </span>

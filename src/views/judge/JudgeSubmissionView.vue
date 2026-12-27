@@ -6,6 +6,8 @@ import type { HackathonResponse } from '@/types/hackathon'
 import type { SubmissionRespose } from '@/types/submssion'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { useEventClock } from '@/composables/useEventClock'
+const now = useEventClock()
 const route = useRoute()
 const hackathonId = Number(route.params.id)
 const hackathon = ref<HackathonResponse | null>(null)
@@ -14,6 +16,9 @@ const selectedSubmissionId = ref<number | null>(null)
 const loading = ref(true)
 const errorMessage = ref('')
 async function loadSubmissions() {
+  selectedSubmissionId.value = null
+  loading.value = true
+  errorMessage.value = ''
   try {
     hackathon.value = await getHackathonsById(hackathonId)
     submissions.value = await getAllHackathonSubmissions(hackathonId)
@@ -47,7 +52,7 @@ onMounted(loadSubmissions)
         Results have been published. Evaluations are locked.
       </p>
       <p
-        v-else-if="Date.now() < Date.parse(hackathon.endDate)"
+        v-else-if="now < Date.parse(hackathon.endDate)"
         class="bg-yellow-50 text-yellow-700 rounded-lg p-4 text-sm"
       >
         Evaluation starts after the hackathon ends.
@@ -100,7 +105,7 @@ onMounted(loadSubmissions)
           </a>
         </div>
         <div
-          v-if="!hackathon.resultPublished && Date.now() >= Date.parse(hackathon.endDate)"
+          v-if="!hackathon.resultPublished && now >= Date.parse(hackathon.endDate)"
           class="border-t border-slate-200 pt-4 space-y-4"
         >
           <div class="flex justify-end">
@@ -114,6 +119,7 @@ onMounted(loadSubmissions)
           <EvaluationForm
             v-if="selectedSubmissionId === submission.id"
             :submission-id="submission.id"
+            @locked="loadSubmissions"
           />
         </div>
       </article>
