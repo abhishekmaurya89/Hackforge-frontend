@@ -25,17 +25,24 @@ function removeComment(commentId: number) {
 onMounted(loadComments)
 </script>
 <template>
-  <div>
-    <h3>Discussion</h3>
-    <p v-if="loading">Loading comments...</p>
-    <p v-else-if="errorMessage">{{ errorMessage }}</p>
-    <div v-else>
+  <div class="card space-y-4">
+    <div class="flex items-center gap-3">
+      <h3 class="text-lg font-semibold">
+        {{ props.taskId ? 'Task Discussion' : 'Team Discussion' }}
+      </h3>
+      <span v-if="!loading && !errorMessage" class="badge badge-grey">
+        {{ comments.length }}
+      </span>
+    </div>
+    <p v-if="loading" class="text-slate-500">Loading comments...</p>
+    <p v-else-if="errorMessage" class="error">
+      {{ errorMessage }}
+    </p>
+    <div v-else class="space-y-5">
       <CommentList :comments="comments" @deleted="removeComment" />
-      <CommentForm
-        :team="props.team"
-        :task-id="props.taskId"
-        @posted="comments.push($event)"
-      />
+      <div class="border-t border-slate-200 pt-4">
+        <CommentForm :team="props.team" :task-id="props.taskId" @posted="comments.push($event)" />
+      </div>
     </div>
   </div>
 </template>

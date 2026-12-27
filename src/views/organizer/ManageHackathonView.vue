@@ -65,20 +65,25 @@ async function handleUpdateJudges() {
     saving.value = false
   }
 }
-
 onMounted(loadHackathon)
 </script>
-
 <template>
-  <section>
-    <RouterLink to="/organizer">← Back to dashboard</RouterLink>
-    <p v-if="loading" role="status">Loading hackathon…</p>
+  <section class="space-y-6">
+    <RouterLink to="/organizer" class="text-sm text-indigo-600 hover:underline">
+      Back to Dashboard
+    </RouterLink>
+    <p v-if="loading" class="text-slate-500" role="status">Loading hackathon...</p>
     <template v-else-if="hackathon">
       <header>
-        <p>Manage judges</p>
-        <h1>{{ hackathon.title }}</h1>
-        <p v-if="hackathon.resultPublished">
-          Results have been published. Judge assignments are locked.
+        <p class="text-sm text-slate-500 mb-1">Manage Hackathon</p>
+        <h1 class="page-title">
+          {{ hackathon.title }}
+        </h1>
+        <p
+          v-if="hackathon.resultPublished"
+          class="bg-green-50 text-green-700 text-sm rounded-lg p-3 mt-4"
+        >
+          Results have been published.
         </p>
       </header>
       <JudgeAssignment
@@ -87,23 +92,22 @@ onMounted(loadHackathon)
         :readonly="hackathon.resultPublished"
         @update:model-value="clearMessages"
       />
-      <div
-        v-if="!hackathon.resultPublished"
-      >
-        <span v-if="successMessage" role="status">{{
-          successMessage
-        }}</span>
-        <span v-else-if="changed">Unsaved changes</span>
+      <div v-if="!hackathon.resultPublished" class="flex flex-wrap justify-end items-center gap-4">
+        <span v-if="successMessage" class="text-sm text-green-700" role="status">
+          {{ successMessage }}
+        </span>
+        <span v-else-if="changed" class="text-sm text-amber-600"> Unsaved changes </span>
         <button
           type="button"
+          class="btn-primary"
           :disabled="saving || !changed"
           @click="handleUpdateJudges"
         >
-          {{ saving ? 'Saving…' : 'Save Changes' }}
+          {{ saving ? 'Saving...' : 'Save Changes' }}
         </button>
       </div>
       <RegisteredTeams :hackathon-id="hackathon.id" />
-      <div :key="hackathon.assignedJudges.map(judge => judge.id).join(',')">
+      <div :key="hackathon.assignedJudges.map((judge) => judge.id).join(',')" class="space-y-6">
         <OrganizerSubmissions :hackathon-id="hackathon.id" />
         <Leaderboard
           :hackathon-id="hackathon.id"
@@ -112,13 +116,16 @@ onMounted(loadHackathon)
         />
       </div>
     </template>
-    <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="error" role="alert">
+      {{ errorMessage }}
+    </p>
     <button
       v-if="!loading && !hackathon"
       type="button"
+      class="btn-secondary"
       @click="loadHackathon"
     >
-      Try again
+      Try Again
     </button>
   </section>
 </template>

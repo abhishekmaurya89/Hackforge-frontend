@@ -47,10 +47,10 @@ onMounted(loadSubmissions)
       <p v-if="errorMessage">{{ errorMessage }}</p>
       <p v-if="!errorMessage && !submissions.length">No submissions yet.</p>
       <article v-for="submission in submissions" :key="submission.id">
-        <h3>{{ submission.team }}</h3>
+        <h3>{{ submission.teamName }}</h3>
         <p>{{ submission.description }}</p>
         <p>Tech Stack: {{ submission.techStack }}</p>
-        <p v-if="submission.githubUrl">GitHub: {{ submission.githubUrl }}</p>
+        <p v-if="submission.gitHubUrl">GitHub: {{ submission.gitHubUrl }}</p>
         <p v-if="submission.demoUrl">Demo: {{ submission.demoUrl }}</p>
         <p>Evaluation: {{ getReviewStatus(submission.teamId) }}</p>
         <hr />
