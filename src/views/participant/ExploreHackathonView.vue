@@ -87,7 +87,7 @@ onMounted(loadHackathons)
         <option value="Open">Open</option>
         <option value="Closed">Closed</option>
       </select>
-      <button class="btn-primary" @click="loadHackathons" :disabled="loading">Refresh</button>
+      <button class="btn-secondary disabled:opacity-50" @click="loadHackathons" :disabled="loading">Refresh</button>
     </div>
     <p class="text-center" v-if="loading">Loading...</p>
     <p class="error" v-else-if="errorMessage">{{ errorMessage }}</p>
