@@ -82,7 +82,6 @@ async function handleSubmit() {
           class="input"
           type="datetime-local"
           v-model="form.dueDate"
-          :min="hackathon.startDate"
           :max="hackathon.endDate"
           required
         />
