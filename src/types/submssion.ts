@@ -1,7 +1,7 @@
 export interface SubmissionRequest {
   description: string
   techStack: string
-  gitHubUrl: string | null
+  githubUrl: string | null
   demoUrl: string | null
 }
 

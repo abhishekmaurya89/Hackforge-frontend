@@ -90,10 +90,10 @@ onMounted(loadSubmissions)
                 {{ submission.description }}
               </p>
             </div>
-            <p v-if="submission.gitHubUrl">
+            <p v-if="submission.githubUrl">
               <span class="font-medium">GitHub:</span>
               <span class="text-indigo-600 break-all">
-                {{ submission.gitHubUrl }}
+                {{ submission.githubUrl }}
               </span>
             </p>
             <p v-if="submission.demoUrl">

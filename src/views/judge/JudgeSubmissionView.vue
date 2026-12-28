@@ -86,8 +86,8 @@ onMounted(loadSubmissions)
         </div>
         <div class="flex flex-wrap gap-4 text-sm">
           <a
-            v-if="submission.gitHubUrl?.startsWith('https://')"
-            :href="submission.gitHubUrl"
+            v-if="submission.githubUrl?.startsWith('https://')"
+            :href="submission.githubUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="text-indigo-600 font-medium hover:underline"
